@@ -1,0 +1,72 @@
+{
+  "new": {
+    "mailtype": "licensecmdapproval",
+    "to": ["cmd@example.com"],
+    "cc": ["accounts@example.com"],
+    "data": {
+      "requestType": "NEW",
+      "billNo": "ADNOOHBILL0112202640",
+      "label": "New License",
+      "media": {
+        "mediaCode": "ADINMDU050",
+        "mediaName": "Vaigai Road",
+        "mediaType": "Hoarding",
+        "fullAddress": "Vaigai Road, Madurai, Tamil Nadu"
+      },
+      "license": {
+        "length": 30, "width": 20, "totalSqFt": 600,
+        "lightingType": "Front Lit",
+        "yearAmounts": { "year1": 20000, "year2": 22000, "year3": 24000 },
+        "totalAmount": 66000,
+        "gstApplicable": 1, "gstPercentage": 18, "gstAmount": 11880,
+        "totalAmountWithGst": 77880,
+        "applicationAmount": 5000,
+        "bribeAmount": 3000,
+        "grandTotal": 85880
+      },
+      "currentLicense": null,
+      "requestRemark": "New site, municipality quotation received",
+      "cmdRemark": "Approved directly",
+      "requestedBy": "Ajay",
+      "requestedAt": "01-12-2026 09:40",
+      "quotationUrl": ""
+    }
+  },
+  "renewal": {
+    "mailtype": "licensecmdapproval",
+    "to": ["cmd@example.com"],
+    "cc": ["accounts@example.com"],
+    "data": {
+      "requestType": "RENEWAL",
+      "billNo": "ADNOOHBILL0112202641",
+      "label": "License Renewal",
+      "media": {
+        "mediaCode": "ADINMDU051",
+        "mediaName": "Vaigai Road Face B",
+        "mediaType": "Hoarding",
+        "fullAddress": "Vaigai Road, Madurai, Tamil Nadu"
+      },
+      "license": {
+        "length": 30, "width": 20, "totalSqFt": 600,
+        "lightingType": "Back Lit",
+        "yearAmounts": { "year1": 25000, "year2": 27000, "year3": 29000 },
+        "totalAmount": 81000,
+        "gstApplicable": 1, "gstPercentage": 18, "gstAmount": 14580,
+        "totalAmountWithGst": 95580,
+        "applicationAmount": 6000,
+        "bribeAmount": 4000,
+        "grandTotal": 105580
+      },
+      "currentLicense": {
+        "licenseNumber": "MDU/LIC/2023/118",
+        "licenseValidTill": "20-12-2026",
+        "licenseStatusName": "Expiring Soon"
+      },
+      "requestRemark": "License expiring on 20-Dec, renewal quotation received",
+      "cmdRemark": "Approved, release payment",
+      "requestedBy": "Ajay",
+      "requestedAt": "01-12-2026 09:40",
+      "quotationUrl": ""
+    }
+  }
+}
