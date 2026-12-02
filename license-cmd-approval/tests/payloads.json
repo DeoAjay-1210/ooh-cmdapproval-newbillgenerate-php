@@ -1,8 +1,12 @@
 {
   "new": {
     "mailtype": "licensecmdapproval",
-    "to": ["cmd@example.com"],
-    "cc": ["accounts@example.com"],
+    "to": [
+      "cmd@example.com"
+    ],
+    "cc": [
+      "accounts@example.com"
+    ],
     "data": {
       "requestType": "NEW",
       "billNo": "ADNOOHBILL0112202640",
@@ -14,15 +18,28 @@
         "fullAddress": "Vaigai Road, Madurai, Tamil Nadu"
       },
       "license": {
-        "length": 30, "width": 20, "totalSqFt": 600,
+        "length": 30,
+        "width": 20,
+        "totalSqFt": 600,
         "lightingType": "Front Lit",
-        "yearAmounts": { "year1": 20000, "year2": 22000, "year3": 24000 },
+        "yearAmounts": {
+          "year1": 20000,
+          "year2": 22000,
+          "year3": 24000
+        },
         "totalAmount": 66000,
-        "gstApplicable": 1, "gstPercentage": 18, "gstAmount": 11880,
+        "gstApplicable": 1,
+        "gstPercentage": 18,
+        "gstAmount": 11880,
         "totalAmountWithGst": 77880,
         "applicationAmount": 5000,
         "bribeAmount": 3000,
-        "grandTotal": 85880
+        "grandTotal": 85880,
+        "financialYears": {
+          "year1": "2025-2026",
+          "year2": "2026-2027",
+          "year3": "2027-2028"
+        }
       },
       "currentLicense": null,
       "requestRemark": "New site, municipality quotation received",
@@ -34,8 +51,12 @@
   },
   "renewal": {
     "mailtype": "licensecmdapproval",
-    "to": ["cmd@example.com"],
-    "cc": ["accounts@example.com"],
+    "to": [
+      "cmd@example.com"
+    ],
+    "cc": [
+      "accounts@example.com"
+    ],
     "data": {
       "requestType": "RENEWAL",
       "billNo": "ADNOOHBILL0112202641",
@@ -47,15 +68,28 @@
         "fullAddress": "Vaigai Road, Madurai, Tamil Nadu"
       },
       "license": {
-        "length": 30, "width": 20, "totalSqFt": 600,
+        "length": 30,
+        "width": 20,
+        "totalSqFt": 600,
         "lightingType": "Back Lit",
-        "yearAmounts": { "year1": 25000, "year2": 27000, "year3": 29000 },
+        "yearAmounts": {
+          "year1": 25000,
+          "year2": 27000,
+          "year3": 29000
+        },
         "totalAmount": 81000,
-        "gstApplicable": 1, "gstPercentage": 18, "gstAmount": 14580,
+        "gstApplicable": 1,
+        "gstPercentage": 18,
+        "gstAmount": 14580,
         "totalAmountWithGst": 95580,
         "applicationAmount": 6000,
         "bribeAmount": 4000,
-        "grandTotal": 105580
+        "grandTotal": 105580,
+        "financialYears": {
+          "year1": "2025-2026",
+          "year2": "2026-2027",
+          "year3": "2027-2028"
+        }
       },
       "currentLicense": {
         "licenseNumber": "MDU/LIC/2023/118",

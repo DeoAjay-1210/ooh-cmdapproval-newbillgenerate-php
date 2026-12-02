@@ -94,6 +94,9 @@ function lcBuildPayload(array $data): array {
     $year1    = (float)($ya['year1'] ?? 0);
     $year2    = (float)($ya['year2'] ?? 0);
     $year3    = (float)($ya['year3'] ?? 0);
+    // financial year label per year ("2025-2026"); none → "Year 1" / "Year 2" / "Year 3"
+    $fy       = is_array($l['financialYears'] ?? null) ? $l['financialYears'] : [];
+    $fyLabel  = function ($key, $n) use ($fy) { $v = trim((string)($fy[$key] ?? '')); return $v !== '' ? $v : 'Year ' . $n; };
     $total    = isset($l['totalAmount']) ? (float)$l['totalAmount'] : $year1 + $year2 + $year3;
     $gst      = (float)($l['gstAmount'] ?? 0);
     $gstPct   = (float)($l['gstPercentage'] ?? 0);
@@ -130,9 +133,9 @@ function lcBuildPayload(array $data): array {
             'status'         => lcText($cur['licenseStatusName'] ?? ''),
         ] : null,
         'years'            => [
-            ['label' => 'Year 1', 'amount' => lcFmtAmount($year1)],
-            ['label' => 'Year 2', 'amount' => lcFmtAmount($year2)],
-            ['label' => 'Year 3', 'amount' => lcFmtAmount($year3)],
+            ['label' => $fyLabel('year1', 1), 'amount' => lcFmtAmount($year1)],
+            ['label' => $fyLabel('year2', 2), 'amount' => lcFmtAmount($year2)],
+            ['label' => $fyLabel('year3', 3), 'amount' => lcFmtAmount($year3)],
         ],
         'total_amount'     => lcFmtAmount($total),
         'has_gst'          => $gst > 0,
