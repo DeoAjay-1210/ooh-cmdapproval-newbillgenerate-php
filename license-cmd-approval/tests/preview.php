@@ -1,6 +1,7 @@
 <?php
 // Render the sample payloads (tests/payloads.json) to HTML files — no mail is sent.
-//   php tests/preview.php            → tests/out/new.html, tests/out/renewal.html
+//   php tests/preview.php            → tests/out/<payload name>.html
+//   (application.html, amount_first.html, amount_renewal.html)
 // Prints the subject of each mail.
 
 require_once __DIR__ . '/../licenseCmdApproval.php';
@@ -11,7 +12,12 @@ if (!is_dir($outDir)) mkdir($outDir, 0777, true);
 
 foreach ($payloads as $name => $request) {
     $built   = lcBuildPayload($request['data']);
-    $subject = lcBuildSubject($built['payload']['is_renewal'], (string)$built['payload']['media_code'], (string)$built['payload']['bill_no']);
+    $subject = lcBuildSubject(
+        $built['payload']['stage'],
+        $built['payload']['is_renewal'],
+        (string)$built['payload']['media_code'],
+        (string)$built['payload']['application_number']
+    );
     $html    = renderLicenseCmdMail($built['payload'], __DIR__ . '/../templates/licenseCmdTemplate.php');
     file_put_contents("$outDir/$name.html", $html);
     echo "$name: $subject → tests/out/$name.html\n";

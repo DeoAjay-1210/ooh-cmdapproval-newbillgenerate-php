@@ -1,106 +1,143 @@
 {
-  "new": {
+  "application": {
     "mailtype": "licensecmdapproval",
-    "to": [
-      "cmd@example.com"
-    ],
-    "cc": [
-      "accounts@example.com"
-    ],
+    "to": ["cmd@example.com"],
+    "cc": ["accounts@example.com"],
     "data": {
-      "requestType": "NEW",
-      "billNo": "ADNOOHBILL0112202640",
-      "label": "New License",
+      "stage": "application",
+      "requestType": "First",
       "media": {
         "mediaCode": "ADINMDU050",
         "mediaName": "Vaigai Road",
         "mediaType": "Hoarding",
+        "state": "Tamil Nadu",
+        "city": "Madurai",
+        "location": "Vaigai Road",
         "fullAddress": "Vaigai Road, Madurai, Tamil Nadu"
       },
-      "license": {
-        "length": 30,
-        "width": 20,
-        "totalSqFt": 600,
-        "lightingType": "Front Lit",
-        "yearAmounts": {
-          "year1": 20000,
-          "year2": 22000,
-          "year3": 24000
-        },
-        "totalAmount": 66000,
-        "gstApplicable": 1,
-        "gstPercentage": 18,
-        "gstAmount": 11880,
-        "totalAmountWithGst": 77880,
+      "application": {
+        "applicationNumber": "APP/2026/001",
         "applicationAmount": 5000,
-        "bribeAmount": 3000,
-        "grandTotal": 85880,
-        "financialYears": {
-          "year1": "2025-2026",
-          "year2": "2026-2027",
-          "year3": "2027-2028"
-        }
+        "applicationTypeName": "New",
+        "propertyId": "PID-4455",
+        "lightingType": "Front Lit",
+        "length": 20,
+        "breadth": 10,
+        "width": 2,
+        "totalSqFt": 200,
+        "propertyOwners": ["Kumar", "Selvi"],
+        "noOfYears": 3,
+        "documents": [
+          { "label": "No Objection Certificate", "url": "https://example.com/docs/noc.pdf" },
+          { "label": "Property Tax Receipt", "url": "https://example.com/docs/tax.pdf" }
+        ]
       },
+      "amount": null,
       "currentLicense": null,
-      "requestRemark": "New site, municipality quotation received",
-      "cmdRemark": "Approved directly",
-      "requestedBy": "Ajay",
-      "requestedAt": "01-12-2026 09:40",
-      "quotationUrl": ""
+      "remark": "New site, owners' NOC received",
+      "cmdRemark": "Approved, proceed with application",
+      "requestedBy": "Ramesh",
+      "requestedAt": "04-12-2026 10:00",
+      "approvedBy": "CMD",
+      "approvedAt": "04-12-2026 12:30",
+      "resubmitCount": 1,
+      "lastRejectReason": "NOC missing"
     }
   },
-  "renewal": {
+  "amount_first": {
     "mailtype": "licensecmdapproval",
-    "to": [
-      "cmd@example.com"
-    ],
-    "cc": [
-      "accounts@example.com"
-    ],
+    "to": ["cmd@example.com"],
+    "cc": ["accounts@example.com"],
     "data": {
-      "requestType": "RENEWAL",
-      "billNo": "ADNOOHBILL0112202641",
-      "label": "License Renewal",
+      "stage": "amount",
+      "requestType": "First",
+      "media": {
+        "mediaCode": "ADINMDU050",
+        "mediaName": "Vaigai Road",
+        "mediaType": "Hoarding",
+        "state": "Tamil Nadu",
+        "city": "Madurai",
+        "location": "Vaigai Road",
+        "fullAddress": "Vaigai Road, Madurai, Tamil Nadu"
+      },
+      "application": {
+        "applicationNumber": "APP/2026/001",
+        "applicationAmount": 5000,
+        "applicationTypeName": "New",
+        "propertyId": "PID-4455",
+        "lightingType": "Front Lit",
+        "length": 20,
+        "breadth": 10,
+        "width": 0,
+        "totalSqFt": 200,
+        "propertyOwners": ["Kumar", "Selvi"],
+        "noOfYears": 3,
+        "documents": []
+      },
+      "amount": {
+        "years": [
+          { "year": "2026-2027", "amount": 20000 },
+          { "year": "2027-2028", "amount": 20000 },
+          { "year": "2028-2029", "amount": 20000 }
+        ],
+        "licenseAmount": 60000,
+        "otherAmount": 10000,
+        "flagAmountEnabled": 1,
+        "flagAmount": 5000,
+        "totalAmount": 75000
+      },
+      "currentLicense": null,
+      "remark": "Municipality demand received",
+      "cmdRemark": "",
+      "requestedBy": "Ramesh",
+      "requestedAt": "04-12-2026 10:00",
+      "approvedBy": "CMD",
+      "approvedAt": "04-12-2026 12:30",
+      "resubmitCount": 0,
+      "lastRejectReason": ""
+    }
+  },
+  "amount_renewal": {
+    "mailtype": "licensecmdapproval",
+    "to": ["cmd@example.com"],
+    "cc": ["accounts@example.com"],
+    "data": {
+      "stage": "amount",
+      "requestType": "renewal",
       "media": {
         "mediaCode": "ADINMDU051",
         "mediaName": "Vaigai Road Face B",
         "mediaType": "Hoarding",
-        "fullAddress": "Vaigai Road, Madurai, Tamil Nadu"
+        "state": "Tamil Nadu",
+        "city": "Madurai",
+        "location": "Vaigai Road",
+        "fullAddress": ""
       },
-      "license": {
-        "length": 30,
-        "width": 20,
-        "totalSqFt": 600,
-        "lightingType": "Back Lit",
-        "yearAmounts": {
-          "year1": 25000,
-          "year2": 27000,
-          "year3": 29000
-        },
-        "totalAmount": 81000,
-        "gstApplicable": 1,
-        "gstPercentage": 18,
-        "gstAmount": 14580,
-        "totalAmountWithGst": 95580,
-        "applicationAmount": 6000,
-        "bribeAmount": 4000,
-        "grandTotal": 105580,
-        "financialYears": {
-          "year1": "2025-2026",
-          "year2": "2026-2027",
-          "year3": "2027-2028"
-        }
+      "application": null,
+      "amount": {
+        "years": [
+          { "year": "2029-2030", "amount": 25000 },
+          { "year": "2030-2031", "amount": 27000 }
+        ],
+        "licenseAmount": 52000,
+        "otherAmount": 4000,
+        "flagAmountEnabled": 0,
+        "flagAmount": 0,
+        "totalAmount": 56000
       },
       "currentLicense": {
         "licenseNumber": "MDU/LIC/2023/118",
-        "licenseValidTill": "20-12-2026",
-        "licenseStatusName": "Expiring Soon"
+        "licenseValidTill": "31-03-2029",
+        "licenseStatusName": "Active"
       },
-      "requestRemark": "License expiring on 20-Dec, renewal quotation received",
-      "cmdRemark": "Approved, release payment",
-      "requestedBy": "Ajay",
-      "requestedAt": "01-12-2026 09:40",
-      "quotationUrl": ""
+      "remark": "Renewal demand received",
+      "cmdRemark": "Approved",
+      "requestedBy": "Ramesh",
+      "requestedAt": "04-12-2026 10:00",
+      "approvedBy": "CMD",
+      "approvedAt": "04-12-2026 12:30",
+      "resubmitCount": 2,
+      "lastRejectReason": "Amount mismatch with demand notice"
     }
   }
 }

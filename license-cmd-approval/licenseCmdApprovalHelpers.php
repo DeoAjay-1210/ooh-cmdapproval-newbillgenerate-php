@@ -1,17 +1,20 @@
 <?php
 // ─────────────────────────────────────────
 // Pure business-logic helpers for the License CMD Approval mail
-// (license request NEW / RENEWAL). No PHPMailer / HTTP / header() calls in
-// this file on purpose — it is required by licenseCmdApproval.php for the live
-// mail flow, and can also be required standalone (tests/preview.php).
+// (two stages: "application" approved / "amount" approved, First or Renewal).
+// No PHPMailer / HTTP / header() calls in this file on purpose — it is
+// required by licenseCmdApproval.php for the live mail flow, and can also be
+// required standalone (tests/preview.php).
 //
 // Function names are prefixed "lc" so this file never clashes with
 // cmdApprovalHelpers.php / newBillCmdApprovalHelpers.php when they are
 // deployed in the same folder.
 // ─────────────────────────────────────────
 
+$LC_STAGES = ['application', 'amount'];
+
 $LC_REQUEST_TYPE = [
-    'NEW'     => 'New License',
+    'FIRST'   => 'First License',
     'RENEWAL' => 'License Renewal',
 ];
 
@@ -53,105 +56,189 @@ function lcFetchRemoteFile($url, $timeoutSec = 15) {
     return $data === false ? null : $data;
 }
 
-// Subject: "CMD License Approved - <Media Code> - <Bill No>"
-//          "CMD License Renewal Approved - <Media Code> - <Bill No>"
-function lcBuildSubject(bool $isRenewal, string $mediaCode, string $billNo = ''): string {
-    $parts = array_filter([trim($mediaCode), trim($billNo)], function ($p) { return $p !== ''; });
-    $title = $isRenewal ? 'CMD License Renewal Approved' : 'CMD License Approved';
+// Mail heading per stage (also used in the template intro line).
+function lcStageTitle(string $stage, bool $isRenewal): string {
+    if ($stage === 'application') return 'License Application Approved';
+    return $isRenewal ? 'License Renewal Amount Approved' : 'License Amount Approved';
+}
+
+// Subject:
+//   application     → "CMD License Application Approved - <Media Code> - <Application No>"
+//   amount, first   → "CMD License Amount Approved - <Media Code>"
+//   amount, renewal → "CMD License Renewal Amount Approved - <Media Code>"
+// Empty parts are skipped (no trailing " - ").
+function lcBuildSubject(string $stage, bool $isRenewal, string $mediaCode, string $applicationNumber = ''): string {
+    $parts = [trim($mediaCode)];
+    if ($stage === 'application') {
+        $parts[] = trim($applicationNumber);
+    }
+    $parts = array_filter($parts, function ($p) { return $p !== ''; });
+    $title = 'CMD ' . lcStageTitle($stage, $isRenewal);
     return $title . ($parts ? ' - ' . implode(' - ', $parts) : '');
 }
 
+// "L x B ft (sqft sq.ft)" — '' when length / breadth missing.
+function lcSizeText($length, $breadth, $totalSqFt = null): string {
+    $length  = (float)($length ?? 0);
+    $breadth = (float)($breadth ?? 0);
+    if ($length <= 0 || $breadth <= 0) return '';
+    $sqft = ($totalSqFt !== null && $totalSqFt !== '') ? (float)$totalSqFt : $length * $breadth;
+    return lcFmtNumber($length) . ' x ' . lcFmtNumber($breadth) . ' ft (' . lcFmtNumber($sqft) . ' sq.ft)';
+}
+
+// Only uploaded documents with an http(s) URL; label falls back to "Document N".
+function lcDocuments($docs): array {
+    if (!is_array($docs)) return [];
+    $out = [];
+    foreach ($docs as $d) {
+        if (!is_array($d)) continue;
+        $url = trim((string)($d['url'] ?? ''));
+        if ($url === '' || !preg_match('#^https?://#i', $url)) continue;
+        $label = trim((string)($d['label'] ?? ''));
+        $out[] = ['label' => $label !== '' ? $label : 'Document ' . (count($out) + 1), 'url' => $url];
+    }
+    return $out;
+}
+
 // ─────────────────────────────────────────
-// data (from Node) → template payload. Throws InvalidArgumentException when
-// requestType / license is missing. Returns ['payload', 'attachment_urls'].
+// data (from Node) → template payload. Throws InvalidArgumentException on an
+// invalid stage / requestType or a missing application / amount object.
+// Returns ['payload', 'attachment_urls']: stage application → the uploaded documents as
+// mail attachments (['url', 'name'] — name "<Label>.pdf"); stage amount → none.
 // ─────────────────────────────────────────
 function lcBuildPayload(array $data): array {
-    global $LC_REQUEST_TYPE;
+    global $LC_STAGES, $LC_REQUEST_TYPE;
 
-    $requestType = strtoupper(trim((string)($data['requestType'] ?? '')));
-    if (!in_array($requestType, ['NEW', 'RENEWAL'], true)) {
-        throw new InvalidArgumentException("data.requestType must be 'NEW' or 'RENEWAL'");
+    $stage = strtolower(trim((string)($data['stage'] ?? '')));
+    if (!in_array($stage, $LC_STAGES, true)) {
+        throw new InvalidArgumentException("data.stage must be 'application' or 'amount'");
     }
-    $l = is_array($data['license'] ?? null) ? $data['license'] : null;
-    if (!$l) throw new InvalidArgumentException("'data.license' object is required");
 
+    $app    = is_array($data['application'] ?? null) ? $data['application'] : null;
+    $amount = is_array($data['amount'] ?? null) ? $data['amount'] : null;
+
+    if ($stage === 'application') {
+        if (!$app) throw new InvalidArgumentException("'data.application' object is required for stage 'application'");
+        $requestType = 'FIRST';
+    } else {
+        if (!$amount) throw new InvalidArgumentException("'data.amount' object is required for stage 'amount'");
+        $requestType = strtoupper(trim((string)($data['requestType'] ?? '')));
+        if (!isset($LC_REQUEST_TYPE[$requestType])) {
+            throw new InvalidArgumentException("data.requestType must be 'First' or 'Renewal'");
+        }
+    }
     $isRenewal = $requestType === 'RENEWAL';
-    $media     = is_array($data['media'] ?? null) ? $data['media'] : [];
 
+    // ── Media ──
+    $media   = is_array($data['media'] ?? null) ? $data['media'] : [];
     $address = trim((string)($media['fullAddress'] ?? ''));
     if ($address === '') {
-        $address = implode(', ', array_filter([$media['location'] ?? '', $media['city'] ?? '', $media['state'] ?? '']));
+        $address = implode(', ', array_filter([
+            trim((string)($media['location'] ?? '')),
+            trim((string)($media['city'] ?? '')),
+            trim((string)($media['state'] ?? '')),
+        ]));
     }
 
-    $length = (float)($l['length'] ?? 0);
-    $width  = (float)($l['width'] ?? 0);
-    $sqft   = isset($l['totalSqFt']) ? (float)$l['totalSqFt'] : $length * $width;
-    $size   = ($length > 0 && $width > 0)
-        ? lcFmtNumber($length) . ' x ' . lcFmtNumber($width) . ' ft (' . lcFmtNumber($sqft) . ' sq.ft)'
-        : '';
+    // ── Application ──
+    $application = null;
+    if ($app) {
+        $width  = (float)($app['width'] ?? 0);
+        $owners = $app['propertyOwners'] ?? [];
+        if (is_string($owners)) $owners = explode(',', $owners);
+        $owners = is_array($owners)
+            ? array_values(array_filter(array_map(function ($o) { return trim((string)$o); }, $owners), function ($o) { return $o !== ''; }))
+            : [];
+        $appAmt = $app['applicationAmount'] ?? null;
 
-    $ya       = is_array($l['yearAmounts'] ?? null) ? $l['yearAmounts'] : [];
-    $year1    = (float)($ya['year1'] ?? 0);
-    $year2    = (float)($ya['year2'] ?? 0);
-    $year3    = (float)($ya['year3'] ?? 0);
-    // financial year label per year ("2025-2026"); none → "Year 1" / "Year 2" / "Year 3"
-    $fy       = is_array($l['financialYears'] ?? null) ? $l['financialYears'] : [];
-    $fyLabel  = function ($key, $n) use ($fy) { $v = trim((string)($fy[$key] ?? '')); return $v !== '' ? $v : 'Year ' . $n; };
-    $total    = isset($l['totalAmount']) ? (float)$l['totalAmount'] : $year1 + $year2 + $year3;
-    $gst      = (float)($l['gstAmount'] ?? 0);
-    $gstPct   = (float)($l['gstPercentage'] ?? 0);
-    $withGst  = isset($l['totalAmountWithGst']) ? (float)$l['totalAmountWithGst'] : $total + $gst;
-    $appAmt   = (float)($l['applicationAmount'] ?? 0);
-    // "Other Charges" in the mail = bribeAmount in the request
-    $other    = (float)($l['bribeAmount'] ?? ($l['otherCharges'] ?? 0));
-    $grand    = isset($l['grandTotal']) ? (float)$l['grandTotal'] : $withGst + $appAmt + $other;
+        $application = [
+            'number'        => trim((string)($app['applicationNumber'] ?? '')),
+            'type'          => trim((string)($app['applicationTypeName'] ?? '')),
+            'amount'        => lcFmtAmount(($appAmt === null || $appAmt === '') ? 0 : $appAmt),
+            'property_id'   => trim((string)($app['propertyId'] ?? '')),
+            'lighting_type' => trim((string)($app['lightingType'] ?? '')),
+            'size'          => lcSizeText($app['length'] ?? 0, $app['breadth'] ?? 0, $app['totalSqFt'] ?? null),
+            'width'         => $width > 0 ? lcFmtNumber($width) . ' ft' : '',
+            'owners'        => implode(', ', $owners),
+            'no_of_years'   => lcFmtNumber($app['noOfYears'] ?? null),
+            'documents'     => lcDocuments($app['documents'] ?? []),
+        ];
+    }
 
+    // ── Amount (stage "amount" only) ──
+    $amountOut = null;
+    if ($stage === 'amount') {
+        $years = [];
+        $yearSum = 0.0;
+        foreach ((is_array($amount['years'] ?? null) ? $amount['years'] : []) as $y) {
+            if (!is_array($y)) continue;
+            $label = trim((string)($y['year'] ?? ''));
+            $amt   = (float)($y['amount'] ?? 0);
+            $yearSum += $amt;
+            $years[] = ['label' => $label !== '' ? $label : 'Year ' . (count($years) + 1), 'amount' => lcFmtAmount($amt)];
+        }
+        $license     = isset($amount['licenseAmount']) && $amount['licenseAmount'] !== '' ? (float)$amount['licenseAmount'] : $yearSum;
+        $other       = (float)($amount['otherAmount'] ?? 0);
+        $flagEnabled = (int)($amount['flagAmountEnabled'] ?? 0) === 1;
+        $flag        = $flagEnabled ? (float)($amount['flagAmount'] ?? 0) : 0.0;
+        $total       = isset($amount['totalAmount']) && $amount['totalAmount'] !== '' ? (float)$amount['totalAmount'] : $license + $other + $flag;
+
+        $amountOut = [
+            'years'          => $years,
+            'license_amount' => lcFmtAmount($license),
+            'other_amount'   => lcFmtAmount($other),
+            'flag_enabled'   => $flagEnabled,
+            'flag_amount'    => lcFmtAmount($flag),
+            'total_amount'   => lcFmtAmount($total),
+        ];
+    }
+
+    // ── Current license (renewal only) ──
     $cur = is_array($data['currentLicense'] ?? null) ? $data['currentLicense'] : null;
 
-    $quotationUrl = trim((string)($data['quotationUrl'] ?? ''));
-    $label = trim((string)($data['label'] ?? ''));
-    if ($label === '') {
-        $label = $LC_REQUEST_TYPE[$requestType] ?? '';
-    }
-
+    // Media size / lighting come from the application when present.
     $payload = [
-        'is_renewal'       => $isRenewal,
-        'request_type'     => $LC_REQUEST_TYPE[$requestType],
-        'bill_no'          => trim((string)($data['billNo'] ?? '')), // ADINN OOH bill number (CMD approval)
-        'label'            => $label,
-        'media_code'       => trim((string)($media['mediaCode'] ?? '')),
-        'media_name'       => trim((string)($media['mediaName'] ?? '')),
-        'media_type'       => trim((string)($media['mediaType'] ?? '')),
-        'media_address'    => $address,
-        'media_size'       => $size,
-        'lighting_type'    => trim((string)($l['lightingType'] ?? '')),
-        'requested_by'     => trim((string)($data['requestedBy'] ?? '')),
-        'requested_at'     => trim((string)($data['requestedAt'] ?? '')),
-        'current_license'  => ($isRenewal && $cur) ? [
+        'stage'              => $stage,
+        'is_renewal'         => $isRenewal,
+        'request_type'       => $LC_REQUEST_TYPE[$requestType],
+        'mail_title'         => lcStageTitle($stage, $isRenewal),
+        'application_number' => $application ? $application['number'] : '',
+        'media_code'         => trim((string)($media['mediaCode'] ?? '')),
+        'media_name'         => trim((string)($media['mediaName'] ?? '')),
+        'media_type'         => trim((string)($media['mediaType'] ?? '')),
+        'media_address'      => $address,
+        'media_size'         => $application ? $application['size'] : '',
+        'media_width'        => $application ? $application['width'] : '',
+        'lighting_type'      => $application ? $application['lighting_type'] : '',
+        'application'        => $application,
+        'amount'             => $amountOut,
+        'current_license'    => ($isRenewal && $cur) ? [
             'license_number' => lcText($cur['licenseNumber'] ?? ''),
             'valid_till'     => lcText($cur['licenseValidTill'] ?? ''),
             'status'         => lcText($cur['licenseStatusName'] ?? ''),
         ] : null,
-        'years'            => [
-            ['label' => $fyLabel('year1', 1), 'amount' => lcFmtAmount($year1)],
-            ['label' => $fyLabel('year2', 2), 'amount' => lcFmtAmount($year2)],
-            ['label' => $fyLabel('year3', 3), 'amount' => lcFmtAmount($year3)],
-        ],
-        'total_amount'     => lcFmtAmount($total),
-        'has_gst'          => $gst > 0,
-        'gst_pct'          => $gstPct > 0 ? lcFmtNumber($gstPct) : '',
-        'gst_amount'       => lcFmtAmount($gst),
-        'total_with_gst'   => lcFmtAmount($withGst),
-        'application_amount' => lcFmtAmount($appAmt),
-        'other_charges'    => lcFmtAmount($other),
-        'grand_total'      => lcFmtAmount($grand),
-        'request_remark'   => trim((string)($data['requestRemark'] ?? '')),
-        'cmd_remark'       => trim((string)($data['cmdRemark'] ?? '')),
-        'quotation_attached' => $quotationUrl !== '',
+        'requested_by'       => trim((string)($data['requestedBy'] ?? '')),
+        'requested_at'       => trim((string)($data['requestedAt'] ?? '')),
+        'approved_by'        => trim((string)($data['approvedBy'] ?? '')),
+        'approved_at'        => trim((string)($data['approvedAt'] ?? '')),
+        'remark'             => trim((string)($data['remark'] ?? '')),
+        'cmd_remark'         => trim((string)($data['cmdRemark'] ?? '')),
+        'resubmit_count'     => max(0, (int)($data['resubmitCount'] ?? 0)),
+        'last_reject_reason' => trim((string)($data['lastRejectReason'] ?? '')),
     ];
+
+    // application documents → attachments (application stage only; not shown as links)
+    $attachments = [];
+    if ($stage === 'application' && is_array($payload['application'] ?? null)) {
+        foreach (($payload['application']['documents'] ?? []) as $doc) {
+            $name = trim(preg_replace('/[^A-Za-z0-9 ._-]+/', '', (string)$doc['label']));
+            $attachments[] = ['url' => $doc['url'], 'name' => ($name !== '' ? $name : 'document') . '.pdf'];
+        }
+    }
+    $payload['attachment_count'] = count($attachments);
 
     return [
         'payload'         => $payload,
-        'attachment_urls' => $quotationUrl !== '' ? [$quotationUrl] : [],
+        'attachment_urls' => $attachments,
     ];
 }

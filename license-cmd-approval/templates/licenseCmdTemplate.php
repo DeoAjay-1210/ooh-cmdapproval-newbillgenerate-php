@@ -1,16 +1,17 @@
 <?php
 /**
- * License CMD Approval - Email Template (license request NEW / RENEWAL)
+ * License CMD Approval - Email Template
+ * Stage "application" (License Application Approved) or
+ * stage "amount" (License Amount Approved / License Renewal Amount Approved).
  *
  * Same design as the New Bill / Advance CMD approval mail
  * (templates/newBillCmdTemplate.php): same header image, cards, footer.
  * Design order:
- *  1. Media information (Request No on the right)
- *  2. License details (renewal: current license)
- *  3. License amount (year-wise + totals, Other Charges, Grand Total)
- *  4. Notes
- *
- * No landlord section (license amount is paid to the authority).
+ *  1. Media information (Application No on the right)
+ *  2. Application details (+ document links) — when the application is present
+ *  3. Current license — renewal only
+ *  4. License amount (year-wise, License / Other / Flag, Total) — stage amount only
+ *  5. Notes
  *
  * Email-safe implementation:
  *  - Table-based desktop layout
@@ -21,39 +22,40 @@
 
 $payload = $payload ?? [];
 
+$stage              = $payload['stage']              ?? 'application';
 $is_renewal         = $payload['is_renewal']         ?? false;
 $request_type       = $payload['request_type']       ?? '';
-$bill_no            = $payload['bill_no']            ?? ''; // ADINN OOH bill number
-$label              = $payload['label']              ?? '';
+$mail_title         = $payload['mail_title']         ?? 'License Approved';
+$application_number = $payload['application_number'] ?? '';
 $media_code         = $payload['media_code']         ?? '';
 $media_name         = $payload['media_name']         ?? '';
 $media_type         = $payload['media_type']         ?? '';
 $media_address      = $payload['media_address']      ?? '';
 $media_size         = $payload['media_size']         ?? '';
+$media_width        = $payload['media_width']        ?? '';
 $lighting_type      = $payload['lighting_type']      ?? '';
+$application        = $payload['application']        ?? null;
+$amount             = $payload['amount']             ?? null;
+$current_license    = $payload['current_license']    ?? null;
 $requested_by       = $payload['requested_by']       ?? '';
 $requested_at       = $payload['requested_at']       ?? '';
-$current_license    = $payload['current_license']    ?? null;
-$years              = $payload['years']              ?? [];
-$total_amount       = $payload['total_amount']       ?? '0';
-$has_gst            = $payload['has_gst']            ?? false;
-$gst_pct            = $payload['gst_pct']            ?? '';
-$gst_amount         = $payload['gst_amount']         ?? '0';
-$total_with_gst     = $payload['total_with_gst']     ?? '0';
-$application_amount = $payload['application_amount'] ?? '0';
-$other_charges      = $payload['other_charges']      ?? '0';
-$grand_total        = $payload['grand_total']        ?? '0';
-$request_remark     = $payload['request_remark']     ?? '';
+$approved_by        = $payload['approved_by']        ?? '';
+$approved_at        = $payload['approved_at']        ?? '';
+$remark             = $payload['remark']             ?? '';
 $cmd_remark         = $payload['cmd_remark']         ?? '';
-$quotation_attached = $payload['quotation_attached'] ?? false;
+$resubmit_count     = (int)($payload['resubmit_count'] ?? 0);
+$last_reject_reason = $payload['last_reject_reason'] ?? '';
 
-$mail_title = $is_renewal ? 'License Renewal Payment Approved' : 'License Payment Approved';
+$is_amount_stage = $stage === 'amount';
+$documents       = []; // documents go as mail attachments (no links in the body)
+$attachment_count = (int)($payload['attachment_count'] ?? 0);
 
 $SECTION_CARD = 'width:100%; margin:0 0 18px 0; border:1px solid #eadfe0; border-radius:12px; overflow:hidden; background:#ffffff;';
 $SECTION_HEAD = 'padding:13px 16px; border-bottom:1px solid #eadfe0; background:#ffffff; color:#df1128; font-size:14px; line-height:1.2; font-weight:800; letter-spacing:0.35px; text-transform:uppercase;';
 $BADGE        = 'display:inline-block; width:30px; height:30px; line-height:30px; margin-right:10px; border-radius:8px; background:#e2182d; color:#ffffff; text-align:center; font-size:11px; font-weight:800; vertical-align:middle;';
 $INFO_LABEL   = 'margin:0 0 5px 0; color:#797980; font-size:10px; line-height:1.2; font-weight:700; letter-spacing:0.45px; text-transform:uppercase;';
 $INFO_VALUE   = 'margin:0; color:#17171a; font-size:14px; line-height:1.45; font-weight:700; word-break:break-word;';
+$INFO_SUB     = 'color:#797980; font-size:12px; font-weight:600;';
 $RENT_LABEL   = 'width:60%; padding:11px 14px; border-bottom:1px solid #eee5e6; color:#505057; text-align:left; font-size:12px; font-weight:600;';
 $RENT_VALUE   = 'padding:11px 14px; border-bottom:1px solid #eee5e6; color:#17171a; text-align:right; font-size:12px; font-weight:700; white-space:nowrap;';
 $TOTAL_LABEL  = 'padding:13px 14px; border-bottom:0; background:#e2182d; color:#ffffff; text-align:left; font-size:14px; font-weight:800;';
@@ -63,6 +65,34 @@ $TABLE_CELL   = 'border:1px solid #eadfe0; background:#ffffff; color:#2d2d31; fo
 $NOTE         = 'margin:0 0 4px 0; color:#55555b; font-size:11px; line-height:1.6;';
 $CELL_L       = 'width:50%; padding:15px 16px; border-right:1px solid #eadfe0; border-bottom:1px solid #eadfe0; vertical-align:middle;';
 $CELL_R       = 'width:50%; padding:15px 16px; border-bottom:1px solid #eadfe0; vertical-align:middle;';
+$DOC_LINK     = 'color:#df1128 !important; text-decoration:underline !important; font-weight:700 !important;';
+
+// "Name (at)" for Requested By / Approved By
+$who_when = function ($who, $at) use ($INFO_SUB) {
+    $html = htmlspecialchars(lcText($who));
+    if (trim((string)$at) !== '') {
+        $html .= ' <span style="' . $INFO_SUB . '">(' . htmlspecialchars($at) . ')</span>';
+    }
+    return $html;
+};
+
+$notes = [];
+if ($remark !== '') {
+    $notes[] = '<strong>Request Remark:</strong> ' . htmlspecialchars($remark);
+}
+if ($cmd_remark !== '') {
+    $notes[] = '<strong>CMD Remark:</strong> ' . htmlspecialchars($cmd_remark);
+}
+if ($attachment_count > 0) {
+    $notes[] = $attachment_count . ' application document(s) attached.';
+}
+if ($resubmit_count > 0) {
+    $notes[] = 'Resubmitted ' . $resubmit_count . ' time(s)'
+        . ($last_reject_reason !== '' ? ' &mdash; last reject reason: ' . htmlspecialchars($last_reject_reason) : '');
+}
+if ($is_amount_stage) {
+    $notes[] = 'Next: License to be issued with Online / DD payment, License Number and License PDF.';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -84,6 +114,13 @@ $CELL_R       = 'width:50%; padding:15px 16px; border-bottom:1px solid #eadfe0; 
     font-family: inherit !important;
     font-weight: inherit !important;
     line-height: inherit !important;
+  }
+
+  /* Document links must stay visible as links */
+  a.doc-link {
+    color: #df1128 !important;
+    text-decoration: underline !important;
+    font-weight: 700 !important;
   }
 
   * { box-sizing: border-box; }
@@ -192,9 +229,9 @@ $CELL_R       = 'width:50%; padding:15px 16px; border-bottom:1px solid #eadfe0; 
     <!-- INTRODUCTION -->
     <h2 style="margin:0 0 6px 0; font-size:18px; line-height:1.3; color:#17171a; font-weight:700;">Hello Team,</h2>
     <p style="margin:0 0 20px 0; font-size:13px; line-height:1.65; color:#63636a;">
-      <?= htmlspecialchars($mail_title) ?> &ndash; Ready for Disbursement.
-      <?php if ($label !== ''): ?>
-        <br><strong style="color:#17171a;"><?= htmlspecialchars($label) ?></strong>
+      <?= htmlspecialchars($mail_title) ?> by CMD.
+      <?php if ($request_type !== ''): ?>
+        <br><strong style="color:#17171a;"><?= htmlspecialchars($request_type) ?></strong>
       <?php endif; ?>
     </p>
 
@@ -203,8 +240,8 @@ $CELL_R       = 'width:50%; padding:15px 16px; border-bottom:1px solid #eadfe0; 
       <div class="section-heading" style="<?= $SECTION_HEAD ?>">
         <span class="heading-badge" style="<?= $BADGE ?>">MI</span>
         Media Information
-        <?php if ($bill_no !== ''): ?>
-        <span class="bill-no" style="float:right; margin-top:6px; color:#17171a; font-size:12px; font-weight:700; letter-spacing:0; text-transform:none;">Bill No: <span class="no-auto-link" style="color:#df1128;"><?= htmlspecialchars($bill_no) ?></span></span>
+        <?php if ($application_number !== ''): ?>
+        <span class="bill-no" style="float:right; margin-top:6px; color:#17171a; font-size:12px; font-weight:700; letter-spacing:0; text-transform:none;">Application No: <span class="no-auto-link" style="color:#df1128;"><?= htmlspecialchars($application_number) ?></span></span>
         <?php endif; ?>
       </div>
       <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
@@ -225,7 +262,7 @@ $CELL_R       = 'width:50%; padding:15px 16px; border-bottom:1px solid #eadfe0; 
           </td>
           <td style="<?= $CELL_R ?>">
             <div style="<?= $INFO_LABEL ?>">Size</div>
-            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($media_size)) ?></div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($media_size)) ?><?php if ($media_width !== ''): ?><br><span style="<?= $INFO_SUB ?>">Width: <?= htmlspecialchars($media_width) ?></span><?php endif; ?></div>
           </td>
         </tr>
         <tr>
@@ -241,24 +278,116 @@ $CELL_R       = 'width:50%; padding:15px 16px; border-bottom:1px solid #eadfe0; 
       </table>
     </div>
 
-    <!-- LICENSE DETAILS -->
+    <?php if ($application): ?>
+    <!-- APPLICATION DETAILS -->
     <div class="section-card" style="<?= $SECTION_CARD ?>">
       <div class="section-heading" style="<?= $SECTION_HEAD ?>">
-        <span class="heading-badge" style="<?= $BADGE ?>">LD</span>
-        License Details
+        <span class="heading-badge" style="<?= $BADGE ?>">AD</span>
+        Application Details
       </div>
       <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
         <tr>
-          <td style="<?= $CELL_L ?><?= $current_license ? '' : ' border-bottom:0;' ?>">
-            <div style="<?= $INFO_LABEL ?>">Request Type</div>
-            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($request_type)) ?></div>
+          <td style="<?= $CELL_L ?>">
+            <div style="<?= $INFO_LABEL ?>">Application No</div>
+            <div style="<?= $INFO_VALUE ?>"><span class="no-auto-link"><?= htmlspecialchars(lcText($application['number'])) ?></span></div>
           </td>
-          <td style="<?= $CELL_R ?><?= $current_license ? '' : ' border-bottom:0;' ?>">
-            <div style="<?= $INFO_LABEL ?>">Requested By</div>
-            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($requested_by)) ?><?php if ($requested_at !== ''): ?> <span style="color:#797980; font-size:12px; font-weight:600;">(<?= htmlspecialchars($requested_at) ?>)</span><?php endif; ?></div>
+          <td style="<?= $CELL_R ?>">
+            <div style="<?= $INFO_LABEL ?>">Application Type</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($application['type'])) ?></div>
           </td>
         </tr>
-        <?php if ($current_license): ?>
+        <tr>
+          <td style="<?= $CELL_L ?>">
+            <div style="<?= $INFO_LABEL ?>">Application Amount</div>
+            <div style="<?= $INFO_VALUE ?>">&#8377; <?= htmlspecialchars(lcText($application['amount'], '0')) ?></div>
+          </td>
+          <td style="<?= $CELL_R ?>">
+            <div style="<?= $INFO_LABEL ?>">Property ID</div>
+            <div style="<?= $INFO_VALUE ?>"><span class="no-auto-link"><?= htmlspecialchars(lcText($application['property_id'])) ?></span></div>
+          </td>
+        </tr>
+        <tr>
+          <td style="<?= $CELL_L ?>">
+            <div style="<?= $INFO_LABEL ?>">Lighting Type</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($application['lighting_type'])) ?></div>
+          </td>
+          <td style="<?= $CELL_R ?>">
+            <div style="<?= $INFO_LABEL ?>">Size</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($application['size'])) ?><?php if ($application['width'] !== ''): ?><br><span style="<?= $INFO_SUB ?>">Width: <?= htmlspecialchars($application['width']) ?></span><?php endif; ?></div>
+          </td>
+        </tr>
+        <tr>
+          <td style="<?= $CELL_L ?>">
+            <div style="<?= $INFO_LABEL ?>">Property Owners</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($application['owners'])) ?></div>
+          </td>
+          <td style="<?= $CELL_R ?>">
+            <div style="<?= $INFO_LABEL ?>">No of Years</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($application['no_of_years'])) ?></div>
+          </td>
+        </tr>
+        <tr>
+          <td style="<?= $CELL_L ?><?= $documents ? '' : ' border-bottom:0;' ?>">
+            <div style="<?= $INFO_LABEL ?>">Requested By</div>
+            <div style="<?= $INFO_VALUE ?>"><?= $who_when($requested_by, $requested_at) ?></div>
+          </td>
+          <td style="<?= $CELL_R ?><?= $documents ? '' : ' border-bottom:0;' ?>">
+            <div style="<?= $INFO_LABEL ?>">Approved By</div>
+            <div style="<?= $INFO_VALUE ?>"><?= $who_when($approved_by, $approved_at) ?></div>
+          </td>
+        </tr>
+      </table>
+
+      <?php if ($documents): ?>
+      <div style="padding:15px 16px;<?= $is_amount_stage ? '' : ' border-bottom:1px solid #eadfe0;' ?>">
+        <div style="<?= $INFO_LABEL ?>">Documents</div>
+        <?php foreach ($documents as $doc): ?>
+        <div style="margin:0 0 4px 0; font-size:13px; line-height:1.5;">
+          <a class="doc-link" href="<?= htmlspecialchars($doc['url']) ?>" target="_blank" rel="noopener" style="<?= $DOC_LINK ?>"><?= htmlspecialchars($doc['label']) ?></a>
+        </div>
+        <?php endforeach; ?>
+      </div>
+      <?php endif; ?>
+
+      <?php if (!$is_amount_stage): ?>
+      <table role="presentation" style="width:100%; border-collapse:collapse;">
+        <tr>
+          <td style="<?= $TOTAL_LABEL ?>">Application Amount</td>
+          <td style="<?= $TOTAL_VALUE ?>">&#8377; <?= htmlspecialchars(lcText($application['amount'], '0')) ?></td>
+        </tr>
+      </table>
+      <?php endif; ?>
+    </div>
+    <?php else: ?>
+    <!-- REQUEST DETAILS (no application on record, e.g. renewal of an old license) -->
+    <div class="section-card" style="<?= $SECTION_CARD ?>">
+      <div class="section-heading" style="<?= $SECTION_HEAD ?>">
+        <span class="heading-badge" style="<?= $BADGE ?>">RD</span>
+        Request Details
+      </div>
+      <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
+        <tr>
+          <td style="<?= $CELL_L ?> border-bottom:0;">
+            <div style="<?= $INFO_LABEL ?>">Requested By</div>
+            <div style="<?= $INFO_VALUE ?>"><?= $who_when($requested_by, $requested_at) ?></div>
+          </td>
+          <td style="<?= $CELL_R ?> border-bottom:0;">
+            <div style="<?= $INFO_LABEL ?>">Approved By</div>
+            <div style="<?= $INFO_VALUE ?>"><?= $who_when($approved_by, $approved_at) ?></div>
+          </td>
+        </tr>
+      </table>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($is_renewal && $current_license): ?>
+    <!-- CURRENT LICENSE (renewal) -->
+    <div class="section-card" style="<?= $SECTION_CARD ?>">
+      <div class="section-heading" style="<?= $SECTION_HEAD ?>">
+        <span class="heading-badge" style="<?= $BADGE ?>">CL</span>
+        Current License
+      </div>
+      <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
         <tr>
           <td style="<?= $CELL_L ?>">
             <div style="<?= $INFO_LABEL ?>">Current License No</div>
@@ -276,10 +405,11 @@ $CELL_R       = 'width:50%; padding:15px 16px; border-bottom:1px solid #eadfe0; 
           </td>
           <td style="<?= $CELL_R ?> border-bottom:0;">&nbsp;</td>
         </tr>
-        <?php endif; ?>
       </table>
     </div>
+    <?php endif; ?>
 
+    <?php if ($is_amount_stage && $amount): ?>
     <!-- LICENSE AMOUNT -->
     <div class="section-card" style="<?= $SECTION_CARD ?>">
       <div class="section-heading" style="<?= $SECTION_HEAD ?>">
@@ -287,16 +417,17 @@ $CELL_R       = 'width:50%; padding:15px 16px; border-bottom:1px solid #eadfe0; 
         License Amount
       </div>
 
+      <?php if (!empty($amount['years'])): ?>
       <div style="width:100%; overflow-x:auto;">
         <table class="responsive-table" style="width:100%; border-collapse:collapse;">
           <thead>
             <tr>
               <th style="<?= $TABLE_HEAD ?>">Year</th>
-              <th style="<?= $TABLE_HEAD ?>">License Amount</th>
+              <th style="<?= $TABLE_HEAD ?>">Amount</th>
             </tr>
           </thead>
           <tbody>
-            <?php foreach ($years as $y): ?>
+            <?php foreach ($amount['years'] as $y): ?>
             <tr>
               <td style="<?= $TABLE_CELL ?>"><span class="mobile-label">Year:</span><?= htmlspecialchars($y['label']) ?></td>
               <td style="<?= $TABLE_CELL ?> font-weight:700;"><span class="mobile-label">Amount:</span>&#8377; <?= htmlspecialchars($y['amount']) ?></td>
@@ -305,69 +436,40 @@ $CELL_R       = 'width:50%; padding:15px 16px; border-bottom:1px solid #eadfe0; 
           </tbody>
         </table>
       </div>
+      <?php endif; ?>
 
-      <table class="split-table" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
+      <table role="presentation" style="width:100%; border-collapse:collapse;">
         <tr>
-          <!-- LEFT: LICENSE TOTALS -->
-          <td class="split-column" style="width:50%; padding:0; vertical-align:top; border:0; border-right:1px solid #eadfe0;">
-            <table role="presentation" style="width:100%; border-collapse:collapse;">
-              <tr>
-                <td style="<?= $RENT_LABEL ?>">Total License Amount</td>
-                <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($total_amount) ?></td>
-              </tr>
-              <?php if ($has_gst): ?>
-              <tr>
-                <td style="<?= $RENT_LABEL ?>">GST<?= $gst_pct !== '' ? ' (' . htmlspecialchars($gst_pct) . '%)' : '' ?></td>
-                <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($gst_amount) ?></td>
-              </tr>
-              <?php endif; ?>
-              <tr>
-                <td style="<?= $RENT_LABEL ?> border-bottom:0; font-weight:800; color:#17171a;"><?= $has_gst ? 'Total with GST' : 'Total' ?></td>
-                <td style="<?= $RENT_VALUE ?> border-bottom:0; font-weight:800;">&#8377; <?= htmlspecialchars($total_with_gst) ?></td>
-              </tr>
-            </table>
-          </td>
-
-          <!-- RIGHT: OTHER AMOUNTS + GRAND TOTAL -->
-          <td class="split-column" style="width:50%; padding:0; vertical-align:top; border:0;">
-            <table role="presentation" style="width:100%; border-collapse:collapse;">
-              <tr>
-                <td style="<?= $RENT_LABEL ?>">Application Amount</td>
-                <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($application_amount) ?></td>
-              </tr>
-              <tr>
-                <td style="<?= $RENT_LABEL ?>">Other Charges</td>
-                <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($other_charges) ?></td>
-              </tr>
-              <tr>
-                <td style="<?= $TOTAL_LABEL ?>">Grand Total Payable</td>
-                <td style="<?= $TOTAL_VALUE ?>">&#8377; <?= htmlspecialchars($grand_total) ?></td>
-              </tr>
-            </table>
-          </td>
+          <td style="<?= $RENT_LABEL ?>">License Amount</td>
+          <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($amount['license_amount']) ?></td>
+        </tr>
+        <tr>
+          <td style="<?= $RENT_LABEL ?>">Other Amount</td>
+          <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($amount['other_amount']) ?></td>
+        </tr>
+        <?php if ($amount['flag_enabled']): ?>
+        <tr>
+          <td style="<?= $RENT_LABEL ?>">Flag Amount</td>
+          <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($amount['flag_amount']) ?></td>
+        </tr>
+        <?php endif; ?>
+        <tr>
+          <td style="<?= $TOTAL_LABEL ?>">Total Amount</td>
+          <td style="<?= $TOTAL_VALUE ?>">&#8377; <?= htmlspecialchars($amount['total_amount']) ?></td>
         </tr>
       </table>
     </div>
+    <?php endif; ?>
 
+    <?php if ($notes): ?>
     <!-- NOTES -->
     <div class="notes-box" style="margin:0 0 18px 0; padding:13px 15px; border:1px solid #f0d6da; border-left:4px solid #e2182d; border-radius:8px; background:#fff8f8;">
       <div style="margin:0 0 6px 0; color:#202024; font-size:12px; line-height:1.3; font-weight:800;">Notes</div>
-      <?php if ($request_remark !== ''): ?>
-      <p style="<?= $NOTE ?>"><strong>Request Remark:</strong> <?= htmlspecialchars($request_remark) ?></p>
-      <?php endif; ?>
-      <?php if ($cmd_remark !== ''): ?>
-      <p style="<?= $NOTE ?>"><strong>CMD Remark:</strong> <?= htmlspecialchars($cmd_remark) ?></p>
-      <?php endif; ?>
-      <?php if ($has_gst): ?>
-      <p style="<?= $NOTE ?>">GST is included in the Grand Total.</p>
-      <?php endif; ?>
-      <?php if ($is_renewal): ?>
-      <p style="<?= $NOTE ?>">After payment, the new license replaces the current license (current license moves to history).</p>
-      <?php endif; ?>
-      <?php if ($quotation_attached): ?>
-      <p style="<?= $NOTE ?>">Quotation PDF attached.</p>
-      <?php endif; ?>
+      <?php foreach ($notes as $note): ?>
+      <p style="<?= $NOTE ?>"><?= $note ?></p>
+      <?php endforeach; ?>
     </div>
+    <?php endif; ?>
 
   </div>
 

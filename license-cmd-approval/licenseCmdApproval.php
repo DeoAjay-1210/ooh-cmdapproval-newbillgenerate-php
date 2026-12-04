@@ -1,9 +1,10 @@
 <?php
 
 // ─────────────────────────────────────────
-// License CMD Approval mail (license request NEW / RENEWAL).
-// Called by the Node backend when CMD approves POST /admin/license-request/approve
-// with { mailtype: "licensecmdapproval", to, cc, data }.
+// License CMD Approval mail — sent AFTER the CMD approves (notification only).
+// Two stages: data.stage = "application" (application approved) or
+// "amount" (license amount approved, requestType First / Renewal).
+// Called by the Node backend with { mailtype: "licensecmdapproval", to, cc, data }.
 // Same design as newBillCmdApproval.php (same header image, cards, footer).
 // ─────────────────────────────────────────
 
@@ -58,13 +59,16 @@ function sendLicenseCmdMail($payload, $subject, $toAddresses, $ccAddresses, $att
         }
     }
 
-    // Attach the license quotation PDF. A failed fetch is skipped, not fatal.
-    foreach ($attachmentUrls as $pdfUrl) {
-        $pdfUrl = trim((string)$pdfUrl);
+    // PDF attachments: application documents (['url', 'name'] or a plain URL).
+    // A failed fetch is skipped, not fatal.
+    foreach ($attachmentUrls as $att) {
+        $pdfUrl = trim((string)(is_array($att) ? ($att['url'] ?? '') : $att));
         if ($pdfUrl === '') continue;
         $pdfData = lcFetchRemoteFile($pdfUrl);
         if ($pdfData === null) continue;
-        $filename = basename(parse_url($pdfUrl, PHP_URL_PATH) ?: '') ?: 'quotation.pdf';
+        $filename = (is_array($att) && trim((string)($att['name'] ?? '')) !== '')
+            ? trim((string)$att['name'])
+            : (basename(parse_url($pdfUrl, PHP_URL_PATH) ?: '') ?: 'document.pdf');
         $mail->addStringAttachment($pdfData, $filename, PHPMailer::ENCODING_BASE64, 'application/pdf');
     }
 
@@ -102,9 +106,10 @@ function processLicenseCmdApprovalRequest(array $data): array {
 
     $built   = lcBuildPayload($data['data']);
     $subject = lcBuildSubject(
+        $built['payload']['stage'],
         $built['payload']['is_renewal'],
         (string)($built['payload']['media_code'] ?? ''),
-        (string)($built['payload']['bill_no'] ?? '')
+        (string)($built['payload']['application_number'] ?? '')
     );
 
     sendLicenseCmdMail($built['payload'], $subject, $toAddresses, $ccAddresses, $built['attachment_urls'], $templatePath);
