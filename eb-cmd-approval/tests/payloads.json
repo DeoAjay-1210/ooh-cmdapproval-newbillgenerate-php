@@ -1,0 +1,237 @@
+{
+  "application": {
+    "mailtype": "ebcmdapproval",
+    "to": [
+      "cmd@example.com"
+    ],
+    "data": {
+      "stage": "application",
+      "site": {
+        "mediaName": "Anna Nagar Site",
+        "mediaCodes": "CHN-0012-A, CHN-0012-B",
+        "city": "Chennai",
+        "fullAddress": "2nd Avenue, Chennai, Chennai, Tamil Nadu",
+        "faces": [
+          {
+            "mediaCode": "CHN-0012-A",
+            "mediaName": "Anna Nagar Face A",
+            "mediaType": "Hoarding",
+            "location": "2nd Avenue"
+          },
+          {
+            "mediaCode": "CHN-0012-B",
+            "mediaName": "Anna Nagar Face B",
+            "mediaType": "Hoarding",
+            "location": "2nd Avenue"
+          }
+        ]
+      },
+      "application": {
+        "applicantName": "Adinn Advertising Services Ltd",
+        "address": "12, Anna Salai, Chennai",
+        "applicationDate": "05-12-2026",
+        "applicationReferenceNo": "TNEB/APP/2026/889",
+        "categoryOfSupply": "LT Commercial",
+        "tariffApplied": "LT-V",
+        "loadApplied": "5 KW",
+        "phase": "3 Phase",
+        "applicationFee": 1800,
+        "documents": [
+          {
+            "label": "Sale Deed",
+            "url": "https://example.com/eb/sale-deed.pdf"
+          },
+          {
+            "label": "Consent Letter From Owner",
+            "url": "https://example.com/eb/consent.pdf"
+          },
+          {
+            "label": "Applicant Photo",
+            "url": "https://example.com/eb/photo.jpg"
+          },
+          {
+            "label": "Copy of Applicant ID",
+            "url": "https://example.com/eb/id.pdf"
+          },
+          {
+            "label": "GST Registration Certificate",
+            "url": "https://example.com/eb/gst.pdf"
+          }
+        ]
+      },
+      "receipt": {
+        "receiptNo": "R-55021",
+        "receiptDate": "06-12-2026",
+        "receiptAmount": 1800
+      },
+      "advance": null,
+      "balance": null,
+      "overall": null,
+      "remark": "New EB line for 2 faces",
+      "cmdRemark": "OK, proceed",
+      "requestedBy": "Ramesh",
+      "requestedAt": "05-12-2026 10:00",
+      "approvedBy": "CMD",
+      "approvedAt": "05-12-2026 12:30",
+      "resubmitCount": 1,
+      "lastRejectReason": "GST copy not clear"
+    },
+    "cc": [
+      "accounts@example.com"
+    ]
+  },
+  "advance": {
+    "mailtype": "ebcmdapproval",
+    "to": [
+      "cmd@example.com"
+    ],
+    "data": {
+      "stage": "advance",
+      "site": {
+        "mediaName": "Anna Nagar Site",
+        "mediaCodes": "CHN-0012-A, CHN-0012-B",
+        "city": "Chennai",
+        "fullAddress": "2nd Avenue, Chennai, Chennai, Tamil Nadu",
+        "faces": [
+          {
+            "mediaCode": "CHN-0012-A",
+            "mediaName": "Anna Nagar Face A",
+            "mediaType": "Hoarding",
+            "location": "2nd Avenue"
+          },
+          {
+            "mediaCode": "CHN-0012-B",
+            "mediaName": "Anna Nagar Face B",
+            "mediaType": "Hoarding",
+            "location": "2nd Avenue"
+          }
+        ]
+      },
+      "application": {
+        "applicantName": "Adinn Advertising Services Ltd",
+        "address": "12, Anna Salai, Chennai",
+        "applicationDate": "05-12-2026",
+        "applicationReferenceNo": "TNEB/APP/2026/889",
+        "categoryOfSupply": "LT Commercial",
+        "tariffApplied": "LT-V",
+        "loadApplied": "5 KW",
+        "phase": "3 Phase",
+        "applicationFee": 1800,
+        "documents": []
+      },
+      "receipt": {
+        "receiptNo": "R-55021",
+        "receiptDate": "06-12-2026",
+        "receiptAmount": 1800
+      },
+      "advance": {
+        "payeeName": "Ramesh",
+        "payeePhone": "9876543210",
+        "amount": 10000
+      },
+      "balance": null,
+      "overall": null,
+      "remark": "AE office advance",
+      "cmdRemark": "",
+      "requestedBy": "Ramesh",
+      "requestedAt": "07-12-2026 09:00",
+      "approvedBy": "CMD",
+      "approvedAt": "07-12-2026 11:00",
+      "resubmitCount": 0,
+      "lastRejectReason": ""
+    },
+    "cc": [
+      "accounts@example.com"
+    ]
+  },
+  "balance": {
+    "mailtype": "ebcmdapproval",
+    "to": [
+      "cmd@example.com"
+    ],
+    "data": {
+      "stage": "balance",
+      "site": {
+        "mediaName": "Anna Nagar Site",
+        "mediaCodes": "CHN-0012-A, CHN-0012-B",
+        "city": "Chennai",
+        "fullAddress": "2nd Avenue, Chennai, Chennai, Tamil Nadu",
+        "faces": [
+          {
+            "mediaCode": "CHN-0012-A",
+            "mediaName": "Anna Nagar Face A",
+            "mediaType": "Hoarding",
+            "location": "2nd Avenue"
+          },
+          {
+            "mediaCode": "CHN-0012-B",
+            "mediaName": "Anna Nagar Face B",
+            "mediaType": "Hoarding",
+            "location": "2nd Avenue"
+          }
+        ]
+      },
+      "application": {
+        "applicantName": "Adinn Advertising Services Ltd",
+        "address": "12, Anna Salai, Chennai",
+        "applicationDate": "05-12-2026",
+        "applicationReferenceNo": "TNEB/APP/2026/889",
+        "categoryOfSupply": "LT Commercial",
+        "tariffApplied": "LT-V",
+        "loadApplied": "5 KW",
+        "phase": "3 Phase",
+        "applicationFee": 1800,
+        "documents": []
+      },
+      "receipt": {
+        "receiptNo": "R-55021",
+        "receiptDate": "06-12-2026",
+        "receiptAmount": 1800
+      },
+      "advance": {
+        "payeeName": "Ramesh",
+        "payeePhone": "9876543210",
+        "amount": 10000
+      },
+      "balance": {
+        "payeeName": "Ramesh",
+        "payeePhone": "9876543210",
+        "items": [
+          {
+            "name": "AD",
+            "amount": 2000
+          },
+          {
+            "name": "Wireman",
+            "amount": 3000
+          },
+          {
+            "name": "Line Shifting",
+            "amount": 45000
+          }
+        ],
+        "totalAmount": 50000,
+        "advancePaid": 10000,
+        "balanceAmount": 40000
+      },
+      "overall": {
+        "applicationFee": 1800,
+        "advanceAmount": 10000,
+        "balanceAmount": 40000,
+        "totalAmount": 50000,
+        "grandTotal": 51800
+      },
+      "remark": "",
+      "cmdRemark": "Approved",
+      "requestedBy": "Ramesh",
+      "requestedAt": "10-12-2026 10:00",
+      "approvedBy": "CMD",
+      "approvedAt": "10-12-2026 15:00",
+      "resubmitCount": 0,
+      "lastRejectReason": ""
+    },
+    "cc": [
+      "accounts@example.com"
+    ]
+  }
+}
