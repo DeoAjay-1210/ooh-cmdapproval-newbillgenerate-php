@@ -90,9 +90,6 @@ if ($resubmit_count > 0) {
     $notes[] = 'Resubmitted ' . $resubmit_count . ' time(s)'
         . ($last_reject_reason !== '' ? ' &mdash; last reject reason: ' . htmlspecialchars($last_reject_reason) : '');
 }
-if ($is_amount_stage) {
-    $notes[] = 'Next: License to be issued with Online / DD payment, License Number and License PDF.';
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
