@@ -1,0 +1,84 @@
+{
+  "bill_rental_manager": {
+    "mailtype": "ebbillapproval",
+    "to": [
+      "eb@example.com"
+    ],
+    "data": {
+      "site": {
+        "mediaName": "Avinashi Road Goldwins towards Airport",
+        "mediaCodes": "ADINCOIM056",
+        "city": "Coimbatore",
+        "fullAddress": "Avinashi Road Goldwins towards Airport, Coimbatore, Tamil Nadu",
+        "faces": [
+          {
+            "mediaCode": "ADINCOIM056",
+            "mediaName": "Avinashi Road Goldwins towards Airport",
+            "mediaType": "Hoarding",
+            "location": "Avinashi Road Goldwins towards Airport"
+          }
+        ]
+      },
+      "connection": {
+        "serviceConnectionNumber": "04-123-456",
+        "meterNumber": "MTR998",
+        "accountHolderName": "Adinn Advertising"
+      },
+      "bill": {
+        "billFromDate": "15-10-2026",
+        "billToDate": "02-12-2026",
+        "billDays": 49,
+        "units": 150,
+        "amount": 2500,
+        "remark": "Oct-Nov bill",
+        "meterPhoto": "https://example.com/eb/meter.jpg"
+      },
+      "approvedByRole": "Rental Manager",
+      "approvalRemark": "OK"
+    },
+    "cc": [
+      "accounts@example.com"
+    ]
+  },
+  "bill_cmd": {
+    "mailtype": "ebbillapproval",
+    "to": [
+      "eb@example.com"
+    ],
+    "data": {
+      "site": {
+        "mediaName": "Avinashi Road Goldwins towards Airport",
+        "mediaCodes": "ADINCOIM056",
+        "city": "Coimbatore",
+        "fullAddress": "Avinashi Road Goldwins towards Airport, Coimbatore, Tamil Nadu",
+        "faces": [
+          {
+            "mediaCode": "ADINCOIM056",
+            "mediaName": "Avinashi Road Goldwins towards Airport",
+            "mediaType": "Hoarding",
+            "location": "Avinashi Road Goldwins towards Airport"
+          }
+        ]
+      },
+      "connection": {
+        "serviceConnectionNumber": "04-123-456",
+        "meterNumber": "MTR998",
+        "accountHolderName": "Adinn Advertising"
+      },
+      "bill": {
+        "billFromDate": "15-10-2026",
+        "billToDate": "02-12-2026",
+        "billDays": 49,
+        "units": 150,
+        "amount": 6200,
+        "remark": "Oct-Nov bill",
+        "meterPhoto": "https://example.com/eb/meter.jpg"
+      },
+      "approvedByRole": "CMD",
+      "approvalRemark": ""
+    },
+    "cc": [
+      "accounts@example.com"
+    ]
+  }
+}

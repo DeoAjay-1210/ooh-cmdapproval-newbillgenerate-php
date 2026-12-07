@@ -204,3 +204,71 @@ function ebBuildPayload(array $data): array {
 
     return ['payload' => $payload, 'attachment_urls' => $attachments];
 }
+
+// ─────────────────────────────────────────
+// ✅ NEW — EB bill approved mail (mailtype "ebbillapproval").
+// Approved by Rental Manager (< 5000) or CMD (≥ 5000). No CMD wording unless the
+// approver is the CMD; meter photo goes as the attachment.
+// ─────────────────────────────────────────
+
+// Subject: "EB Bill Approved - <Media Codes> - <From> to <To>" (empty parts skipped)
+function ebBuildBillSubject(string $mediaCodes, string $from, string $to): string {
+    $parts = [trim($mediaCodes)];
+    if (trim($from) !== '' && trim($to) !== '') $parts[] = trim($from) . ' to ' . trim($to);
+    $parts = array_filter($parts, function ($p) { return $p !== ''; });
+    return 'EB Bill Approved' . ($parts ? ' - ' . implode(' - ', $parts) : '');
+}
+
+// data (from Node) → template payload + attachments (meter photo). Throws on a missing bill.
+function ebBuildBillPayload(array $data): array {
+    $site = is_array($data['site'] ?? null) ? $data['site'] : [];
+    $conn = is_array($data['connection'] ?? null) ? $data['connection'] : [];
+    $bill = is_array($data['bill'] ?? null) ? $data['bill'] : null;
+    if (!$bill) throw new InvalidArgumentException("'data.bill' object is required");
+
+    $faces = [];
+    foreach ((is_array($site['faces'] ?? null) ? $site['faces'] : []) as $f) {
+        if (!is_array($f)) continue;
+        $faces[] = [
+            'code'     => ebText($f['mediaCode'] ?? ''),
+            'name'     => ebText($f['mediaName'] ?? ''),
+            'type'     => ebText($f['mediaType'] ?? ''),
+            'location' => ebText($f['location'] ?? ''),
+        ];
+    }
+    $approver = trim((string)($data['approvedByRole'] ?? ''));
+
+    $payload = [
+        'mail_title'      => 'EB Bill Approved',
+        'approved_by'     => $approver,
+        'media_name'      => trim((string)($site['mediaName'] ?? '')),
+        'media_codes'     => trim((string)($site['mediaCodes'] ?? '')),
+        'city'            => trim((string)($site['city'] ?? '')),
+        'address'         => trim((string)($site['fullAddress'] ?? '')),
+        'faces'           => $faces,
+        'connection'      => [
+            'sc_no'          => ebText($conn['serviceConnectionNumber'] ?? ''),
+            'meter_no'       => ebText($conn['meterNumber'] ?? ''),
+            'account_holder' => ebText($conn['accountHolderName'] ?? ''),
+        ],
+        'bill'            => [
+            'from'   => trim((string)($bill['billFromDate'] ?? '')),
+            'to'     => trim((string)($bill['billToDate'] ?? '')),
+            'days'   => (int)($bill['billDays'] ?? 0),
+            'units'  => rtrim(rtrim(number_format((float)($bill['units'] ?? 0), 2, '.', ''), '0'), '.'),
+            'amount' => ebFmtAmount($bill['amount'] ?? 0),
+        ],
+        'remark'          => trim((string)($bill['remark'] ?? '')),
+        'approval_remark' => trim((string)($data['approvalRemark'] ?? '')),
+    ];
+
+    $attachments = [];
+    $photo = trim((string)($bill['meterPhoto'] ?? ''));
+    if ($photo !== '' && preg_match('#^https?://#i', $photo)) {
+        $ext = ebFileExt($photo);
+        $attachments[] = ['url' => $photo, 'name' => 'Meter Photo.' . $ext, 'mime' => ebMimeOf($ext)];
+    }
+    $payload['attachment_count'] = count($attachments);
+
+    return ['payload' => $payload, 'attachment_urls' => $attachments];
+}
