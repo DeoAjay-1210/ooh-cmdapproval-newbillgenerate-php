@@ -22,7 +22,10 @@
       "connection": {
         "serviceConnectionNumber": "04-123-456",
         "meterNumber": "MTR998",
-        "accountHolderName": "Adinn Advertising"
+        "accountHolderName": "Adinn Advertising",
+        "bankName": "SBI",
+        "accountNumber": "1234567890",
+        "ifsc": "SBIN0001234"
       },
       "bill": {
         "billFromDate": "15-10-2026",
@@ -63,7 +66,10 @@
       "connection": {
         "serviceConnectionNumber": "04-123-456",
         "meterNumber": "MTR998",
-        "accountHolderName": "Adinn Advertising"
+        "accountHolderName": "Adinn Advertising",
+        "bankName": "SBI",
+        "accountNumber": "1234567890",
+        "ifsc": "SBIN0001234"
       },
       "bill": {
         "billFromDate": "15-10-2026",

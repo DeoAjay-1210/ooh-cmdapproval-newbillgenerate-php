@@ -146,7 +146,8 @@ if ($attachment_count > 0)   $notes[] = 'Meter photo attached.';
       </div>
       <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
         <?= $info_row('Service Connection No', '<span class="no-auto-link">' . htmlspecialchars($connection['sc_no'] ?? '–') . '</span>', 'Meter No', '<span class="no-auto-link">' . htmlspecialchars($connection['meter_no'] ?? '–') . '</span>') ?>
-        <?= $info_row('Account Holder Name', htmlspecialchars($connection['account_holder'] ?? '–'), '&nbsp;', '&nbsp;', true) ?>
+        <?= $info_row('Account Holder Name', htmlspecialchars($connection['account_holder'] ?? '–'), 'Bank Name', htmlspecialchars($connection['bank_name'] ?? '–')) ?>
+        <?= $info_row('Account Number', '<span class="no-auto-link">' . htmlspecialchars($connection['account_no'] ?? '–') . '</span>', 'IFSC', '<span class="no-auto-link">' . htmlspecialchars($connection['ifsc'] ?? '–') . '</span>', true) ?>
       </table>
     </div>
 

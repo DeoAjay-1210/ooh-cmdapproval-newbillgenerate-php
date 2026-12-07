@@ -250,6 +250,10 @@ function ebBuildBillPayload(array $data): array {
             'sc_no'          => ebText($conn['serviceConnectionNumber'] ?? ''),
             'meter_no'       => ebText($conn['meterNumber'] ?? ''),
             'account_holder' => ebText($conn['accountHolderName'] ?? ''),
+            // NEW - bank details
+            'bank_name'      => ebText($conn['bankName'] ?? ''),
+            'account_no'     => ebText($conn['accountNumber'] ?? ''),
+            'ifsc'           => ebText(strtoupper((string)($conn['ifsc'] ?? ''))),
         ],
         'bill'            => [
             'from'   => trim((string)($bill['billFromDate'] ?? '')),
