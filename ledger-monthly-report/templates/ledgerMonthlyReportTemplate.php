@@ -114,10 +114,6 @@ $NOTE         = 'margin:0 0 4px 0; color:#55555b; font-size:11px; line-height:1.
     <div style="margin:0 0 18px 0; padding:13px 15px; border:1px solid #f0d6da; border-left:4px solid #e2182d; border-radius:8px; background:#fff8f8;">
       <div style="margin:0 0 6px 0; color:#202024; font-size:12px; line-height:1.3; font-weight:800;">Notes</div>
       <p style="<?= $NOTE ?>">Attachment: <strong><?= htmlspecialchars(lmrText($file_name, 'Approved Bills.xlsx')) ?></strong> — sheet "Approved Bills".</p>
-      <p style="<?= $NOTE ?>">Same amount as the Dashboard "Approved" card: this month's bills and past months' bills approved in the month, plus New Bill / Advance bills approved in the month.</p>
-      <?php if ($generated_at !== ''): ?>
-      <p style="<?= $NOTE ?>">Generated on <?= htmlspecialchars($generated_at) ?> (IST).</p>
-      <?php endif; ?>
     </div>
 
   </div>
