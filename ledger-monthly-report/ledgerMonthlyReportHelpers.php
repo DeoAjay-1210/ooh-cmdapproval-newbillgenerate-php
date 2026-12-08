@@ -1,7 +1,7 @@
 <?php
 // ─────────────────────────────────────────
 // Pure helpers for the Monthly Approved Bills Report mail
-// (sent on the 5th of every month by the Node backend: the bills CMD-approved in the
+// (sent on the 1st of every month by the Node backend: the bills CMD-approved in the
 // previous month — Bill / New Bill / Advance — with the Excel attached).
 // No PHPMailer / HTTP / header() calls here on purpose — required by
 // ledgerMonthlyReport.php for the live mail, and standalone by tests/preview.php.

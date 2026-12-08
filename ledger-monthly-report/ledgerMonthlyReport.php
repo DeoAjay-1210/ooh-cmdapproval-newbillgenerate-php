@@ -1,7 +1,7 @@
 <?php
 
 // ─────────────────────────────────────────
-// Monthly Approved Bills Report mail — sent by the Node backend cron on the 5th of
+// Monthly Approved Bills Report mail — sent by the Node backend cron on the 1st of
 // every month (bills CMD-approved in the previous month: Bill / New Bill / Advance).
 // Called with { mailtype: "ledgermonthlyreport", to, cc, data, attachment: { name, content (base64), mime } }.
 // The Excel ("Approved Bills" sheet) is attached as is.
