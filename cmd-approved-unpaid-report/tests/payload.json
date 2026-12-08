@@ -1,0 +1,26 @@
+{
+  "mailtype": "cmdapprovedunpaidreport",
+  "to": [
+    "srfsdev@adinn.co.in"
+  ],
+  "cc": [],
+  "data": {
+    "asOn": "05-12-2026",
+    "rent": { "bills": 13, "sites": 15, "landlords": 11, "amount": 1041923 },
+    "gst": { "bills": 4, "sites": 6, "landlords": 4, "amount": 27810 },
+    "landlords": 13,
+    "sites": 18,
+    "months": [
+      { "label": "Bill – October 2026", "rentBills": 3, "rentAmount": 159923, "gstBills": 0, "gstAmount": 0 },
+      { "label": "Bill – November 2026", "rentBills": 6, "rentAmount": 587000, "gstBills": 4, "gstAmount": 27810 },
+      { "label": "Bill – December 2026", "rentBills": 4, "rentAmount": 295000, "gstBills": 0, "gstAmount": 0 }
+    ],
+    "generatedAt": "05-12-2026 09:00",
+    "fileName": "CMD_Approved_UTR_Pending_05-12-2026.xlsx"
+  },
+  "attachment": {
+    "name": "CMD_Approved_UTR_Pending_05-12-2026.xlsx",
+    "content": "UEsDBAoAAAAAAA==",
+    "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  }
+}
