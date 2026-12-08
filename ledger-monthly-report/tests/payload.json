@@ -1,0 +1,43 @@
+{
+  "mailtype": "ledgermonthlyreport",
+  "to": [
+    "srfsdev@adinn.co.in"
+  ],
+  "cc": [],
+  "data": {
+    "reportMonth": "November 2026",
+    "periodText": "01-11-2026 to 30-11-2026",
+    "groups": [
+      {
+        "label": "Bill – October 2026",
+        "bills": 35,
+        "sites": 35,
+        "amount": 2797900
+      },
+      {
+        "label": "Bill – November 2026",
+        "bills": 74,
+        "sites": 74,
+        "amount": 3459959
+      },
+      {
+        "label": "Advance – December 2026",
+        "bills": 1,
+        "sites": 2,
+        "amount": 330750
+      }
+    ],
+    "total": {
+      "bills": 110,
+      "sites": 107,
+      "amount": 6588609
+    },
+    "generatedAt": "05-12-2026 09:00",
+    "fileName": "Approved_Bills_November_2026.xlsx"
+  },
+  "attachment": {
+    "name": "Approved_Bills_November_2026.xlsx",
+    "content": "UEsDBAoAAAAAAA==",
+    "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  }
+}
