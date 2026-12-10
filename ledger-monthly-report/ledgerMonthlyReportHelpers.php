@@ -85,13 +85,29 @@ function lmrAttachment($att): array {
     return [$name, $bytes, $mime];
 }
 
+/** ✅ NEW — every date in the period as "01 Nov 2026" (accepts 01-11-2026 and 01-Nov-2026 / 01-November-2026) */
+function lmrFmtPeriod(string $text): string {
+    $months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return preg_replace_callback('/\b(\d{1,2})-(\d{1,2}|[A-Za-z]{3,9})-(\d{4})\b/', function ($m) use ($months) {
+        if (ctype_digit($m[2])) {
+            $i = (int)$m[2] - 1;
+            if ($i < 0 || $i > 11) return $m[0];
+            $mon = $months[$i];
+        } else {
+            $mon = ucfirst(strtolower(substr($m[2], 0, 3)));
+            if (!in_array($mon, $months, true)) return $m[0];
+        }
+        return str_pad($m[1], 2, '0', STR_PAD_LEFT) . ' ' . $mon . ' ' . $m[3];
+    }, $text);
+}
+
 /** request data → template payload */
 function lmrBuildPayload(array $data): array {
     $reportMonth = trim((string)($data['reportMonth'] ?? ''));
     return [
         'mail_title'   => 'Approved Bills Report',
         'report_month' => $reportMonth,
-        'period'       => trim((string)($data['periodText'] ?? '')),
+        'period'       => lmrFmtPeriod(trim((string)($data['periodText'] ?? ''))), // ✅ CHANGED — 01 Nov 2026 to 30 Nov 2026
         'groups'       => array_map('lmrBlock', is_array($data['groups'] ?? null) ? $data['groups'] : []),
         'total'        => lmrBlock($data['total'] ?? []),
         'generated_at' => trim((string)($data['generatedAt'] ?? '')),

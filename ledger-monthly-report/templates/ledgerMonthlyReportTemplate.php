@@ -71,7 +71,7 @@ $NOTE         = 'margin:0 0 4px 0; color:#55555b; font-size:11px; line-height:1.
     <h2 style="margin:0 0 6px 0; font-size:18px; line-height:1.3; color:#17171a; font-weight:700;">Hello Team,</h2>
     <p style="margin:0 0 20px 0; font-size:13px; line-height:1.65; color:#63636a;">
       Please find attached the list of bills approved by CMD in <strong><?= htmlspecialchars(lmrText($report_month)) ?></strong>
-      (<span class="no-auto-link"><?= htmlspecialchars(lmrText($period)) ?></span>) — Bill, New Bill and Advance, site by site.
+      (<span class="no-auto-link"><?= htmlspecialchars(lmrText($period)) ?></span>) — including Bill, New Bill and Advance.
     </p>
 
     <!-- SUMMARY -->
