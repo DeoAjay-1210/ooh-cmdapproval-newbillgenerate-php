@@ -48,6 +48,8 @@ $h = function ($v) { return htmlspecialchars(ebText($v)); };
 
 $period = trim(($bill['from'] ?? '') . ' to ' . ($bill['to'] ?? ''));
 $intro  = 'EB bill approved' . ($approved_by !== '' ? ' by ' . $approved_by : '') . '.';
+// NEW - the subject has no dates now, so the bill period + amount are shown right at the top
+$period_line = ($period !== 'to' ? 'Bill Period: ' . $period : '') . ' | Amount: ₹ ' . ($bill['amount'] ?? '0');
 
 $notes = [];
 if ($remark !== '')          $notes[] = '<strong>Bill Remark:</strong> ' . htmlspecialchars($remark);
@@ -100,7 +102,8 @@ if ($attachment_count > 0)   $notes[] = 'Meter photo attached.';
 
     <!-- INTRODUCTION -->
     <h2 style="margin:0 0 6px 0; font-size:18px; line-height:1.3; color:#17171a; font-weight:700;">Hello Team,</h2>
-    <p style="margin:0 0 20px 0; font-size:13px; line-height:1.65; color:#63636a;"><?= htmlspecialchars($intro) ?></p>
+    <p style="margin:0 0 8px 0; font-size:13px; line-height:1.65; color:#63636a;"><?= htmlspecialchars($intro) ?></p>
+    <p style="margin:0 0 20px 0; font-size:14px; line-height:1.5; color:#17171a; font-weight:800;"><?= htmlspecialchars(ltrim($period_line, ' |')) ?></p>
 
     <!-- SITE INFORMATION -->
     <div style="<?= $SECTION_CARD ?>">

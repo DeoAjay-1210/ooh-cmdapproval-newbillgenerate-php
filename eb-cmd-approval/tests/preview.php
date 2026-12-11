@@ -23,7 +23,7 @@ foreach (json_decode(file_get_contents(__DIR__ . '/payloads.json'), true) as $na
 foreach (json_decode(file_get_contents(__DIR__ . '/billPayloads.json'), true) as $name => $request) {
     $built   = ebBuildBillPayload($request['data']);
     $p       = $built['payload'];
-    $subject = ebBuildBillSubject((string)$p['media_codes'], (string)$p['bill']['from'], (string)$p['bill']['to']);
+    $subject = ebBuildBillSubject((string)$p['media_codes']);
     file_put_contents("$outDir/$name.html", renderEbBillMail($p, __DIR__ . '/../templates/ebBillManagerTemplate.php'));
     $files = $names($built['attachment_urls']);
     echo "$name: $subject → tests/out/$name.html" . ($files !== '' ? " [attachments: $files]" : '') . "\n";

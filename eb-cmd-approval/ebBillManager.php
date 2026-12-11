@@ -25,7 +25,7 @@ function renderEbBillMail(array $payload, string $templatePath): string {
 }
 
 // Render + send one EB bill approved email.
-function sendEbBillMail($payload, $subject, $toAddresses, $ccAddresses, $attachments, $templatePath) {
+function sendEbBillMail($payload, $subject, $toAddresses, $ccAddresses, $attachments, $templatePath, $threadId = '') {
     $body = renderEbBillMail($payload, $templatePath);
 
     $mail = new PHPMailer(true);
@@ -53,6 +53,12 @@ function sendEbBillMail($payload, $subject, $toAddresses, $ccAddresses, $attachm
         $fileData = ebFetchRemoteFile($url);
         if ($fileData === null) continue;
         $mail->addStringAttachment($fileData, (string)($att['name'] ?? 'Meter Photo.jpg'), PHPMailer::ENCODING_BASE64, (string)($att['mime'] ?? 'image/jpeg'));
+    }
+
+    // NEW - same thread for every month's mail of the site
+    if ($threadId !== '') {
+        $mail->addCustomHeader('In-Reply-To', $threadId);
+        $mail->addCustomHeader('References', $threadId);
     }
 
     $mail->Subject = $subject;
@@ -84,9 +90,9 @@ function processEbBillApprovalRequest(array $data): array {
 
     $built   = ebBuildBillPayload($data['data']);
     $p       = $built['payload'];
-    $subject = ebBuildBillSubject((string)$p['media_codes'], (string)$p['bill']['from'], (string)$p['bill']['to']);
+    $subject = ebBuildBillSubject((string)$p['media_codes']); // CHANGED - no dates (one thread per site)
 
-    sendEbBillMail($p, $subject, $toAddresses, $ccAddresses, $built['attachment_urls'], $templatePath);
+    sendEbBillMail($p, $subject, $toAddresses, $ccAddresses, $built['attachment_urls'], $templatePath, ebBillThreadId((string)$p['media_codes']));
 
     return ["status" => "success", "message" => "Mail sent successfully", "mailCount" => 1];
 }

@@ -211,12 +211,20 @@ function ebBuildPayload(array $data): array {
 // approver is the CMD; meter photo goes as the attachment.
 // ─────────────────────────────────────────
 
-// Subject: "EB Bill Approved - <Media Codes> - <From> to <To>" (empty parts skipped)
-function ebBuildBillSubject(string $mediaCodes, string $from, string $to): string {
-    $parts = [trim($mediaCodes)];
-    if (trim($from) !== '' && trim($to) !== '') $parts[] = trim($from) . ' to ' . trim($to);
-    $parts = array_filter($parts, function ($p) { return $p !== ''; });
-    return 'EB Bill Approved' . ($parts ? ' - ' . implode(' - ', $parts) : '');
+// Subject: "EB Bill Approved - <Media Codes>"
+// CHANGED - no bill dates in the subject: every month's mail of a site has the SAME subject,
+// so the mails of one site stay in one thread (the bill period is shown in the mail body).
+function ebBuildBillSubject(string $mediaCodes): string {
+    $codes = trim($mediaCodes);
+    return 'EB Bill Approved' . ($codes !== '' ? ' - ' . $codes : '');
+}
+
+// NEW - fixed thread id of a site (same media codes -> same id). Sent as In-Reply-To / References,
+// so Gmail / Outlook keep every month's bill mail of the site in one thread. '' when no media code.
+function ebBillThreadId(string $mediaCodes): string {
+    $codes = strtolower(preg_replace('/\s+/', '', $mediaCodes));
+    if ($codes === '') return '';
+    return '<eb-bill-' . substr(sha1($codes), 0, 20) . '@adinndigital.com>';
 }
 
 // data (from Node) → template payload + attachments (meter photo). Throws on a missing bill.
