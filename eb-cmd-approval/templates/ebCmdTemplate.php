@@ -248,7 +248,7 @@
             <tbody>
               <?php foreach ($balance['items'] as $it): ?>
               <tr>
-                <td style="<?= $TABLE_CELL ?>"><span class="mobile-label">Description:</span><?= htmlspecialchars($it['name']) ?></td>
+                <td style="<?= $TABLE_CELL ?>"><span class="mobile-label">Description:</span><?= htmlspecialchars($it['name']) ?><?= ($it['percent'] ?? '') !== '' ? ' (' . htmlspecialchars($it['percent']) . ')' : '' ?></td>
                 <td style="<?= $TABLE_CELL ?> font-weight:700;"><span class="mobile-label">Amount:</span>&#8377; <?= htmlspecialchars($it['amount']) ?></td>
               </tr>
               <?php endforeach; ?>

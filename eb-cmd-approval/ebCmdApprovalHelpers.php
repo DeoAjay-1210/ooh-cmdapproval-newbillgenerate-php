@@ -131,7 +131,9 @@ function ebBuildPayload(array $data): array {
             if (!is_array($it)) continue;
             $amt = (float)($it['amount'] ?? 0);
             $itemSum += $amt;
-            $items[] = ['name' => ebText($it['name'] ?? '', 'Item ' . (count($items) + 1)), 'amount' => ebFmtAmount($amt)];
+            // CHANGED - + percent (share of the balance when split by percentage; '' when not)
+            $pct = (float)($it['percent'] ?? 0);
+            $items[] = ['name' => ebText($it['name'] ?? '', 'Item ' . (count($items) + 1)), 'amount' => ebFmtAmount($amt), 'percent' => $pct > 0 ? rtrim(rtrim(number_format($pct, 2, '.', ''), '0'), '.') . '%' : ''];
         }
     }
 
