@@ -31,8 +31,7 @@
         "address": "12, Anna Salai, Chennai",
         "applicationDate": "05-12-2026",
         "applicationReferenceNo": "TNEB/APP/2026/889",
-        "categoryOfSupply": "LT Commercial",
-        "tariffApplied": "LT-V",
+        "supplyType": "Commercial Supply",
         "loadApplied": "5 KW",
         "phase": "3 Phase",
         "applicationFee": 1800,
@@ -112,8 +111,7 @@
         "address": "12, Anna Salai, Chennai",
         "applicationDate": "05-12-2026",
         "applicationReferenceNo": "TNEB/APP/2026/889",
-        "categoryOfSupply": "LT Commercial",
-        "tariffApplied": "LT-V",
+        "supplyType": "Commercial Supply",
         "loadApplied": "5 KW",
         "phase": "3 Phase",
         "applicationFee": 1800,
@@ -127,7 +125,8 @@
       "advance": {
         "payeeName": "Ramesh",
         "payeePhone": "9876543210",
-        "amount": 10000
+        "amount": 10000,
+        "totalAmount": 50000
       },
       "balance": null,
       "overall": null,
@@ -176,8 +175,7 @@
         "address": "12, Anna Salai, Chennai",
         "applicationDate": "05-12-2026",
         "applicationReferenceNo": "TNEB/APP/2026/889",
-        "categoryOfSupply": "LT Commercial",
-        "tariffApplied": "LT-V",
+        "supplyType": "Commercial Supply",
         "loadApplied": "5 KW",
         "phase": "3 Phase",
         "applicationFee": 1800,
@@ -191,7 +189,8 @@
       "advance": {
         "payeeName": "Ramesh",
         "payeePhone": "9876543210",
-        "amount": 10000
+        "amount": 10000,
+        "totalAmount": 50000
       },
       "balance": {
         "payeeName": "Ramesh",

@@ -149,8 +149,7 @@ function ebBuildPayload(array $data): array {
             'address'        => ebText($app['address'] ?? ''),
             'date'           => ebText($app['applicationDate'] ?? ''),
             'reference_no'   => ebText($app['applicationReferenceNo'] ?? ''),
-            'category'       => ebText($app['categoryOfSupply'] ?? ''),
-            'tariff'         => ebText($app['tariffApplied'] ?? ''),
+            'supply_type'    => ebText($app['supplyType'] ?? ''), // CHANGED - was category + tariff
             'load'           => ebText($app['loadApplied'] ?? ''),
             'phase'          => ebText($app['phase'] ?? ''),
             'fee'            => ebFmtAmount($app['applicationFee'] ?? 0),
@@ -165,6 +164,9 @@ function ebBuildPayload(array $data): array {
             'payee_name'  => ebText($adv['payeeName'] ?? ''),
             'payee_phone' => ebText($adv['payeePhone'] ?? ''),
             'amount'      => ebFmtAmount($adv['amount'] ?? 0),
+            // NEW - total EB amount known at advance time + what is left after the advance ('' when not sent)
+            'total_amount'   => (float)($adv['totalAmount'] ?? 0) > 0 ? ebFmtAmount($adv['totalAmount']) : '',
+            'balance_after'  => (float)($adv['totalAmount'] ?? 0) > 0 ? ebFmtAmount(max(0, (float)$adv['totalAmount'] - (float)($adv['amount'] ?? 0))) : '',
         ] : null,
         'balance'        => $bal ? [
             'payee_name'     => ebText($bal['payeeName'] ?? ''),

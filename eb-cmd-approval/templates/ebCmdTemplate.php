@@ -177,9 +177,10 @@
         <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
           <?= $info_row("Applicant's Name", htmlspecialchars($application['applicant_name'] ?? '–'), 'Date of Application', htmlspecialchars($application['date'] ?? '–')) ?>
           <?= $info_row('Address', nl2br(htmlspecialchars($application['address'] ?? '–')), 'Application Ref No', '<span class="no-auto-link">' . htmlspecialchars($application['reference_no'] ?? '–') . '</span>') ?>
-          <?= $info_row('Category of Supply', htmlspecialchars($application['category'] ?? '–'), 'Tariff Applied', htmlspecialchars($application['tariff'] ?? '–')) ?>
+          <?php /* CHANGED - Connection / Supply Type replaces Category of Supply + Tariff Applied; Load + Phase in one cell */ ?>
           <?php $show_receipt = $receipt && $stage !== 'application'; ?>
-          <?= $info_row('Load Applied', htmlspecialchars($application['load'] ?? '–'), 'Phase', htmlspecialchars($application['phase'] ?? '–'), $stage !== 'application' && !$show_receipt) ?>
+          <?php $load_phase = implode(' / ', array_filter([trim((string)($application['load'] ?? '')), trim((string)($application['phase'] ?? ''))], function ($v) { return $v !== ''; })); ?>
+          <?= $info_row('Connection / Supply Type', htmlspecialchars($application['supply_type'] ?? '–'), 'Load / Phase', htmlspecialchars($load_phase !== '' ? $load_phase : '–'), $stage !== 'application' && !$show_receipt) ?>
           <?php if ($show_receipt): ?>
           <?= $info_row('Receipt No', '<span class="no-auto-link">' . htmlspecialchars($receipt['receipt_no']) . '</span>', 'Receipt Date / Amount', htmlspecialchars($receipt['receipt_date']) . ' <span style="' . $INFO_SUB . '">(&#8377; ' . htmlspecialchars($receipt['amount']) . ')</span>', true) ?>
           <?php endif; ?>
@@ -206,6 +207,17 @@
           <?= $info_row('Paid To', htmlspecialchars($advance['payee_name']), 'Phone Number', '<span class="no-auto-link">' . htmlspecialchars($advance['payee_phone']) . '</span>', true) ?>
         </table>
         <table role="presentation" style="width:100%; border-collapse:collapse;">
+          <?php if (($advance['total_amount'] ?? '') !== ''): ?>
+          <?php /* NEW - total EB amount + balance after the advance */ ?>
+          <tr>
+            <td style="<?= $RENT_LABEL ?>">Total Amount</td>
+            <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($advance['total_amount']) ?></td>
+          </tr>
+          <tr>
+            <td style="<?= $RENT_LABEL ?>">Balance after Advance</td>
+            <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($advance['balance_after']) ?></td>
+          </tr>
+          <?php endif; ?>
           <tr>
             <td style="<?= $TOTAL_LABEL ?>">Advance Amount</td>
             <td style="<?= $TOTAL_VALUE ?>">&#8377; <?= htmlspecialchars($advance['amount']) ?></td>
