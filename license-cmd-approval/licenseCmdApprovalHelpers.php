@@ -287,16 +287,19 @@ function lcBuildOtherAmountPayload(array $data): array {
     $rawPersons = is_array($oa['persons'] ?? null) ? $oa['persons'] : [];
 
     $persons = [];
+    $named   = 0;
     $sum = 0.0;
     foreach ($rawPersons as $p) {
         if (!is_array($p)) continue;
         $name = trim((string)($p['name'] ?? ''));
         if ($name === '') continue;
+        $named++;
         $amt  = (float)($p['amount'] ?? 0);
+        if ($amt <= 0) continue; // ✅ CHANGED — a person with amount 0 is not shown in the mail
         $sum += $amt;
         $persons[] = ['name' => $name, 'amount' => lcFmtAmount($amt)];
     }
-    if (!$persons) throw new InvalidArgumentException("'data.otherAmount.persons' must have at least one person");
+    if (!$named) throw new InvalidArgumentException("'data.otherAmount.persons' must have at least one person");
 
     $isAdditional = !empty($oa['isAdditional']);
     $total        = (isset($oa['totalAmount']) && $oa['totalAmount'] !== '') ? (float)$oa['totalAmount'] : $sum;
