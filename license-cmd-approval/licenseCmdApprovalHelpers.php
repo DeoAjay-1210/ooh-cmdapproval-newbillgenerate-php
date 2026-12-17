@@ -86,6 +86,18 @@ function lcSizeText($length, $breadth, $totalSqFt = null): string {
     return lcFmtNumber($length) . ' x ' . lcFmtNumber($breadth) . ' ft (' . lcFmtNumber($sqft) . ' sq.ft)';
 }
 
+// ✅ NEW — Hoarding Boundary Details: { zone, ward, area, location, street } → trimmed
+// strings ('' when missing). 'has_any' tells the template whether to show the block.
+function lcHoardingBoundary($hb): array {
+    $hb  = is_array($hb) ? $hb : [];
+    $out = [];
+    foreach (['zone', 'ward', 'area', 'location', 'street'] as $k) {
+        $out[$k] = trim((string)($hb[$k] ?? ''));
+    }
+    $out['has_any'] = implode('', $out) !== '';
+    return $out;
+}
+
 // Only uploaded documents with an http(s) URL; label falls back to "Document N".
 function lcDocuments($docs): array {
     if (!is_array($docs)) return [];
@@ -162,6 +174,7 @@ function lcBuildPayload(array $data): array {
             'owners'        => implode(', ', $owners),
             'no_of_years'   => lcFmtNumber($app['noOfYears'] ?? null),
             'documents'     => lcDocuments($app['documents'] ?? []),
+            'boundary'      => lcHoardingBoundary($app['hoardingBoundary'] ?? null), // ✅ NEW
         ];
     }
 
@@ -241,4 +254,105 @@ function lcBuildPayload(array $data): array {
         'payload'         => $payload,
         'attachment_urls' => $attachments,
     ];
+}
+
+// ─────────────────────────────────────────
+// ✅ NEW — Other Amount CMD approval (data.stage = "otheramount", own template
+// templates/licenseOtherAmountTemplate.php). Sent when the CMD approves an
+// Other Amount request — the main request and every additional (extra) request
+// approved later. The existing "application" / "amount" stages are unchanged.
+// ─────────────────────────────────────────
+function lcIsOtherAmountStage($stage): bool {
+    return strtolower(trim((string)$stage)) === 'otheramount';
+}
+
+function lcOtherAmountTitle(bool $isAdditional): string {
+    return $isAdditional ? 'License Additional Other Amount Approved' : 'License Other Amount Approved';
+}
+
+// "CMD License Other Amount Approved - <Media Code>"
+// "CMD License Additional Other Amount Approved - <Media Code>"
+function lcBuildOtherAmountSubject(bool $isAdditional, string $mediaCode): string {
+    $mediaCode = trim($mediaCode);
+    return 'CMD ' . lcOtherAmountTitle($isAdditional) . ($mediaCode !== '' ? ' - ' . $mediaCode : '');
+}
+
+/**
+ * data (from Node) → Other Amount template payload. Throws InvalidArgumentException
+ * when data.otherAmount or its persons are missing. No attachments.
+ */
+function lcBuildOtherAmountPayload(array $data): array {
+    $oa = is_array($data['otherAmount'] ?? null) ? $data['otherAmount'] : null;
+    if (!$oa) throw new InvalidArgumentException("'data.otherAmount' object is required for stage 'otheramount'");
+    $rawPersons = is_array($oa['persons'] ?? null) ? $oa['persons'] : [];
+
+    $persons = [];
+    $sum = 0.0;
+    foreach ($rawPersons as $p) {
+        if (!is_array($p)) continue;
+        $name = trim((string)($p['name'] ?? ''));
+        if ($name === '') continue;
+        $amt  = (float)($p['amount'] ?? 0);
+        $sum += $amt;
+        $persons[] = ['name' => $name, 'amount' => lcFmtAmount($amt)];
+    }
+    if (!$persons) throw new InvalidArgumentException("'data.otherAmount.persons' must have at least one person");
+
+    $isAdditional = !empty($oa['isAdditional']);
+    $total        = (isset($oa['totalAmount']) && $oa['totalAmount'] !== '') ? (float)$oa['totalAmount'] : $sum;
+    $previous     = (float)($oa['previousApprovedTotal'] ?? 0);
+
+    // ── Media ──
+    $media   = is_array($data['media'] ?? null) ? $data['media'] : [];
+    $address = trim((string)($media['fullAddress'] ?? ''));
+    if ($address === '') {
+        $address = implode(', ', array_filter([
+            trim((string)($media['location'] ?? '')),
+            trim((string)($media['city'] ?? '')),
+            trim((string)($media['state'] ?? '')),
+        ]));
+    }
+
+    // ── Application (context only) ──
+    $app = is_array($data['application'] ?? null) ? $data['application'] : null;
+    $application = $app ? [
+        'number'        => trim((string)($app['applicationNumber'] ?? '')),
+        'type'          => trim((string)($app['applicationTypeName'] ?? '')),
+        'lighting_type' => trim((string)($app['lightingType'] ?? '')),
+        'size'          => lcSizeText($app['length'] ?? 0, $app['breadth'] ?? 0, $app['totalSqFt'] ?? null),
+        'width'         => (float)($app['width'] ?? 0) > 0 ? lcFmtNumber($app['width']) . ' ft' : '',
+        'boundary'      => lcHoardingBoundary($app['hoardingBoundary'] ?? null),
+    ] : null;
+
+    $payload = [
+        'stage'              => 'otheramount',
+        'is_additional'      => $isAdditional,
+        'sequence'           => max(0, (int)($oa['sequence'] ?? 0)),
+        'mail_title'         => lcOtherAmountTitle($isAdditional),
+        'application_number' => $application ? $application['number'] : '',
+        'application_type'   => $application ? $application['type'] : '',
+        'media_code'         => trim((string)($media['mediaCode'] ?? '')),
+        'media_name'         => trim((string)($media['mediaName'] ?? '')),
+        'media_type'         => trim((string)($media['mediaType'] ?? '')),
+        'media_address'      => $address,
+        'media_size'         => $application ? $application['size'] : '',
+        'media_width'        => $application ? $application['width'] : '',
+        'lighting_type'      => $application ? $application['lighting_type'] : '',
+        'boundary'           => $application ? $application['boundary'] : lcHoardingBoundary(null),
+        'persons'            => $persons,
+        'total_amount'       => lcFmtAmount($total),
+        'previous_total'     => $isAdditional ? lcFmtAmount($previous) : '',
+        'overall_total'      => $isAdditional ? lcFmtAmount($previous + $total) : '',
+        'requested_by'       => trim((string)($data['requestedBy'] ?? '')),
+        'requested_at'       => trim((string)($data['requestedAt'] ?? '')),
+        'approved_by'        => trim((string)($data['approvedBy'] ?? '')),
+        'approved_at'        => trim((string)($data['approvedAt'] ?? '')),
+        'remark'             => trim((string)($data['remark'] ?? '')),
+        'cmd_remark'         => trim((string)($data['cmdRemark'] ?? '')),
+        'resubmit_count'     => max(0, (int)($data['resubmitCount'] ?? 0)),
+        'last_reject_reason' => trim((string)($data['lastRejectReason'] ?? '')),
+        'attachment_count'   => 0,
+    ];
+
+    return ['payload' => $payload, 'attachment_urls' => []];
 }

@@ -1,8 +1,12 @@
 {
   "application": {
     "mailtype": "licensecmdapproval",
-    "to": ["cmd@example.com"],
-    "cc": ["accounts@example.com"],
+    "to": [
+      "cmd@example.com"
+    ],
+    "cc": [
+      "accounts@example.com"
+    ],
     "data": {
       "stage": "application",
       "requestType": "First",
@@ -25,12 +29,28 @@
         "breadth": 10,
         "width": 2,
         "totalSqFt": 200,
-        "propertyOwners": ["Kumar", "Selvi"],
+        "propertyOwners": [
+          "Kumar",
+          "Selvi"
+        ],
         "noOfYears": 3,
         "documents": [
-          { "label": "No Objection Certificate", "url": "https://example.com/docs/noc.pdf" },
-          { "label": "Property Tax Receipt", "url": "https://example.com/docs/tax.pdf" }
-        ]
+          {
+            "label": "No Objection Certificate",
+            "url": "https://example.com/docs/noc.pdf"
+          },
+          {
+            "label": "Property Tax Receipt",
+            "url": "https://example.com/docs/tax.pdf"
+          }
+        ],
+        "hoardingBoundary": {
+          "zone": "Zone 4",
+          "ward": "Ward 52",
+          "area": "Anna Nagar",
+          "location": "Vaigai Road Junction",
+          "street": "2nd Main Street"
+        }
       },
       "amount": null,
       "currentLicense": null,
@@ -46,8 +66,12 @@
   },
   "amount_first": {
     "mailtype": "licensecmdapproval",
-    "to": ["cmd@example.com"],
-    "cc": ["accounts@example.com"],
+    "to": [
+      "cmd@example.com"
+    ],
+    "cc": [
+      "accounts@example.com"
+    ],
     "data": {
       "stage": "amount",
       "requestType": "First",
@@ -70,15 +94,34 @@
         "breadth": 10,
         "width": 0,
         "totalSqFt": 200,
-        "propertyOwners": ["Kumar", "Selvi"],
+        "propertyOwners": [
+          "Kumar",
+          "Selvi"
+        ],
         "noOfYears": 3,
-        "documents": []
+        "documents": [],
+        "hoardingBoundary": {
+          "zone": "Zone 4",
+          "ward": "Ward 52",
+          "area": "Anna Nagar",
+          "location": "Vaigai Road Junction",
+          "street": "2nd Main Street"
+        }
       },
       "amount": {
         "years": [
-          { "year": "2026-2027", "amount": 20000 },
-          { "year": "2027-2028", "amount": 20000 },
-          { "year": "2028-2029", "amount": 20000 }
+          {
+            "year": "2026-2027",
+            "amount": 20000
+          },
+          {
+            "year": "2027-2028",
+            "amount": 20000
+          },
+          {
+            "year": "2028-2029",
+            "amount": 20000
+          }
         ],
         "licenseAmount": 60000,
         "otherAmount": 10000,
@@ -99,8 +142,12 @@
   },
   "amount_renewal": {
     "mailtype": "licensecmdapproval",
-    "to": ["cmd@example.com"],
-    "cc": ["accounts@example.com"],
+    "to": [
+      "cmd@example.com"
+    ],
+    "cc": [
+      "accounts@example.com"
+    ],
     "data": {
       "stage": "amount",
       "requestType": "renewal",
@@ -116,8 +163,14 @@
       "application": null,
       "amount": {
         "years": [
-          { "year": "2029-2030", "amount": 25000 },
-          { "year": "2030-2031", "amount": 27000 }
+          {
+            "year": "2029-2030",
+            "amount": 25000
+          },
+          {
+            "year": "2030-2031",
+            "amount": 27000
+          }
         ],
         "licenseAmount": 52000,
         "otherAmount": 4000,
@@ -138,6 +191,172 @@
       "approvedAt": "04-12-2026 12:30",
       "resubmitCount": 2,
       "lastRejectReason": "Amount mismatch with demand notice"
+    }
+  },
+  "other_amount": {
+    "mailtype": "licensecmdapproval",
+    "to": [
+      "cmd@example.com"
+    ],
+    "cc": [
+      "accounts@example.com"
+    ],
+    "data": {
+      "stage": "otherAmount",
+      "media": {
+        "mediaCode": "ADINMDU050",
+        "mediaName": "Vaigai Road",
+        "mediaType": "Hoarding",
+        "state": "Tamil Nadu",
+        "city": "Madurai",
+        "location": "Vaigai Road",
+        "fullAddress": "Vaigai Road, Madurai, Tamil Nadu"
+      },
+      "application": {
+        "applicationNumber": "APP/2026/001",
+        "applicationAmount": 5000,
+        "applicationTypeName": "New",
+        "propertyId": "PID-4455",
+        "lightingType": "Front Lit",
+        "length": 20,
+        "breadth": 10,
+        "width": 2,
+        "totalSqFt": 200,
+        "propertyOwners": [
+          "Kumar",
+          "Selvi"
+        ],
+        "noOfYears": 3,
+        "documents": [],
+        "hoardingBoundary": {
+          "zone": "Zone 4",
+          "ward": "Ward 52",
+          "area": "Anna Nagar",
+          "location": "Vaigai Road Junction",
+          "street": "2nd Main Street"
+        }
+      },
+      "otherAmount": {
+        "isAdditional": false,
+        "sequence": 0,
+        "persons": [
+          {
+            "name": "AE",
+            "amount": 2000
+          },
+          {
+            "name": "AEE",
+            "amount": 1500
+          },
+          {
+            "name": "EE",
+            "amount": 1500
+          },
+          {
+            "name": "ZO",
+            "amount": 1000
+          },
+          {
+            "name": "RI",
+            "amount": 1000
+          },
+          {
+            "name": "AC",
+            "amount": 1000
+          },
+          {
+            "name": "DC",
+            "amount": 1000
+          },
+          {
+            "name": "ADDITIONAL",
+            "amount": 500
+          },
+          {
+            "name": "Councillor",
+            "amount": 500
+          }
+        ],
+        "totalAmount": 10000,
+        "previousApprovedTotal": 0
+      },
+      "remark": "Other amounts as per zone office",
+      "cmdRemark": "Approved",
+      "requestedBy": "Ramesh",
+      "requestedAt": "04-12-2026 10:00",
+      "approvedBy": "CMD",
+      "approvedAt": "04-12-2026 12:30",
+      "resubmitCount": 0,
+      "lastRejectReason": ""
+    }
+  },
+  "other_amount_additional": {
+    "mailtype": "licensecmdapproval",
+    "to": [
+      "cmd@example.com"
+    ],
+    "cc": [
+      "accounts@example.com"
+    ],
+    "data": {
+      "stage": "otherAmount",
+      "media": {
+        "mediaCode": "ADINMDU050",
+        "mediaName": "Vaigai Road",
+        "mediaType": "Hoarding",
+        "state": "Tamil Nadu",
+        "city": "Madurai",
+        "location": "Vaigai Road",
+        "fullAddress": "Vaigai Road, Madurai, Tamil Nadu"
+      },
+      "application": {
+        "applicationNumber": "APP/2026/001",
+        "applicationAmount": 5000,
+        "applicationTypeName": "New",
+        "propertyId": "PID-4455",
+        "lightingType": "Front Lit",
+        "length": 20,
+        "breadth": 10,
+        "width": 2,
+        "totalSqFt": 200,
+        "propertyOwners": [
+          "Kumar",
+          "Selvi"
+        ],
+        "noOfYears": 3,
+        "documents": [],
+        "hoardingBoundary": {
+          "zone": "Zone 4",
+          "ward": "Ward 52",
+          "area": "Anna Nagar",
+          "location": "Vaigai Road Junction",
+          "street": "2nd Main Street"
+        }
+      },
+      "otherAmount": {
+        "isAdditional": true,
+        "sequence": 1,
+        "persons": [
+          {
+            "name": "AE",
+            "amount": 1000
+          },
+          {
+            "name": "RI",
+            "amount": 500
+          }
+        ],
+        "totalAmount": 1500,
+        "previousApprovedTotal": 10000
+      },
+      "remark": "Extra asked by AE / RI",
+      "cmdRemark": "",
+      "requestedBy": "Ramesh",
+      "requestedAt": "10-12-2026 10:00",
+      "approvedBy": "CMD",
+      "approvedAt": "10-12-2026 15:10",
+      "resubmitCount": 1,
+      "lastRejectReason": "Amount too high"
     }
   }
 }

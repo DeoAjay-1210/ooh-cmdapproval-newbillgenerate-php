@@ -8,7 +8,7 @@
  * (templates/newBillCmdTemplate.php): same header image, cards, footer.
  * Design order:
  *  1. Media information (Application No on the right)
- *  2. Application details (+ document links) — when the application is present
+ *  2. Application details (+ Hoarding Boundary Details, document links) — when the application is present
  *  3. Current license — renewal only
  *  4. License amount (year-wise, License / Other / Flag, Total) — stage amount only
  *  5. Notes
@@ -323,6 +323,39 @@ if ($resubmit_count > 0) {
             <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($application['no_of_years'])) ?></div>
           </td>
         </tr>
+        <?php $hb = $application['boundary'] ?? null; if (is_array($hb) && !empty($hb['has_any'])): ?>
+        <!-- ✅ NEW — HOARDING BOUNDARY DETAILS -->
+        <tr>
+          <td colspan="2" style="padding:10px 16px; border-bottom:1px solid #eadfe0; background:#f8eef0; color:#b8192d; font-size:11px; line-height:1.2; font-weight:800; letter-spacing:0.45px; text-transform:uppercase;">Hoarding Boundary Details</td>
+        </tr>
+        <tr>
+          <td style="<?= $CELL_L ?>">
+            <div style="<?= $INFO_LABEL ?>">Zone</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($hb['zone'])) ?></div>
+          </td>
+          <td style="<?= $CELL_R ?>">
+            <div style="<?= $INFO_LABEL ?>">Ward</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($hb['ward'])) ?></div>
+          </td>
+        </tr>
+        <tr>
+          <td style="<?= $CELL_L ?>">
+            <div style="<?= $INFO_LABEL ?>">Area</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($hb['area'])) ?></div>
+          </td>
+          <td style="<?= $CELL_R ?>">
+            <div style="<?= $INFO_LABEL ?>">Location</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($hb['location'])) ?></div>
+          </td>
+        </tr>
+        <tr>
+          <td style="<?= $CELL_L ?>">
+            <div style="<?= $INFO_LABEL ?>">Street</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lcText($hb['street'])) ?></div>
+          </td>
+          <td style="<?= $CELL_R ?>">&nbsp;</td>
+        </tr>
+        <?php endif; ?>
         <tr>
           <td style="<?= $CELL_L ?><?= $documents ? '' : ' border-bottom:0;' ?>">
             <div style="<?= $INFO_LABEL ?>">Requested By</div>
@@ -440,10 +473,13 @@ if ($resubmit_count > 0) {
           <td style="<?= $RENT_LABEL ?>">License Amount</td>
           <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($amount['license_amount']) ?></td>
         </tr>
+        <?php // ✅ CHANGED — Other Amounts have their own CMD approval mail now: row only for an old inline amount (> 0)
+        if (!in_array(trim((string)$amount['other_amount']), ['', '0'], true)): ?>
         <tr>
           <td style="<?= $RENT_LABEL ?>">Other Amount</td>
           <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($amount['other_amount']) ?></td>
         </tr>
+        <?php endif; ?>
         <?php if ($amount['flag_enabled']): ?>
         <tr>
           <td style="<?= $RENT_LABEL ?>">Flag Amount</td>

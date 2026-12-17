@@ -11,6 +11,15 @@ $outDir   = __DIR__ . '/out';
 if (!is_dir($outDir)) mkdir($outDir, 0777, true);
 
 foreach ($payloads as $name => $request) {
+    // ✅ NEW — Other Amount payloads use their own builder / template
+    if (lcIsOtherAmountStage($request['data']['stage'] ?? '')) {
+        $built   = lcBuildOtherAmountPayload($request['data']);
+        $subject = lcBuildOtherAmountSubject($built['payload']['is_additional'], (string)$built['payload']['media_code']);
+        $html    = renderLicenseCmdMail($built['payload'], __DIR__ . '/../templates/licenseOtherAmountTemplate.php');
+        file_put_contents("$outDir/$name.html", $html);
+        echo "$name: $subject → tests/out/$name.html\n";
+        continue;
+    }
     $built   = lcBuildPayload($request['data']);
     $subject = lcBuildSubject(
         $built['payload']['stage'],

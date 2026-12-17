@@ -4,6 +4,8 @@
 // License CMD Approval mail — sent AFTER the CMD approves (notification only).
 // Two stages: data.stage = "application" (application approved) or
 // "amount" (license amount approved, requestType First / Renewal).
+// ✅ NEW — data.stage = "otheramount": Other Amount approved (main or additional
+// request), own template templates/licenseOtherAmountTemplate.php.
 // Called by the Node backend with { mailtype: "licensecmdapproval", to, cc, data }.
 // Same design as newBillCmdApproval.php (same header image, cards, footer).
 // ─────────────────────────────────────────
@@ -98,6 +100,18 @@ function processLicenseCmdApprovalRequest(array $data): array {
     $ccAddresses = $data['cc'] ?? [];
     if (is_string($toAddresses)) $toAddresses = explode(',', $toAddresses);
     if (is_string($ccAddresses)) $ccAddresses = explode(',', $ccAddresses);
+
+    // ✅ NEW — stage "otheramount": own payload / subject / template (other stages unchanged)
+    if (lcIsOtherAmountStage($data['data']['stage'] ?? '')) {
+        $templatePath = __DIR__ . '/templates/licenseOtherAmountTemplate.php';
+        if (!file_exists($templatePath)) {
+            throw new RuntimeException("Template file not found");
+        }
+        $built   = lcBuildOtherAmountPayload($data['data']);
+        $subject = lcBuildOtherAmountSubject($built['payload']['is_additional'], (string)$built['payload']['media_code']);
+        sendLicenseCmdMail($built['payload'], $subject, $toAddresses, $ccAddresses, $built['attachment_urls'], $templatePath);
+        return ["status" => "success", "message" => "Mail sent successfully", "mailCount" => 1];
+    }
 
     $templatePath = __DIR__ . '/templates/licenseCmdTemplate.php';
     if (!file_exists($templatePath)) {
