@@ -200,8 +200,8 @@
       <!-- ADVANCE -->
       <div style="<?= $SECTION_CARD ?>">
         <div style="<?= $SECTION_HEAD ?>">
-          <span style="<?= $BADGE ?>">AA</span>
-          EB Advance
+          <span style="<?= $BADGE ?>">OA</span>
+          EB Other Amount
         </div>
         <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
           <?= $info_row('Paid To', htmlspecialchars($advance['payee_name']), 'Phone Number', '<span class="no-auto-link">' . htmlspecialchars($advance['payee_phone']) . '</span>', true) ?>
@@ -214,12 +214,12 @@
             <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($advance['total_amount']) ?></td>
           </tr>
           <tr>
-            <td style="<?= $RENT_LABEL ?>">Balance after Advance</td>
+            <td style="<?= $RENT_LABEL ?>">Balance after Other Amount</td>
             <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($advance['balance_after']) ?></td>
           </tr>
           <?php endif; ?>
           <tr>
-            <td style="<?= $TOTAL_LABEL ?>">Advance Amount</td>
+            <td style="<?= $TOTAL_LABEL ?>">Other Amount</td>
             <td style="<?= $TOTAL_VALUE ?>">&#8377; <?= htmlspecialchars($advance['amount']) ?></td>
           </tr>
         </table>
@@ -242,14 +242,19 @@
             <thead>
               <tr>
                 <th style="<?= $TABLE_HEAD ?>">Description</th>
-                <th style="<?= $TABLE_HEAD ?>">Amount</th>
+                <th style="<?= $TABLE_HEAD ?>"><?= !empty($balance['pct_mode']) ? 'Percentage' : 'Amount' ?></th>
               </tr>
             </thead>
             <tbody>
               <?php foreach ($balance['items'] as $it): ?>
               <tr>
-                <td style="<?= $TABLE_CELL ?>"><span class="mobile-label">Description:</span><?= htmlspecialchars($it['name']) ?><?= ($it['percent'] ?? '') !== '' ? ' (' . htmlspecialchars($it['percent']) . ')' : '' ?></td>
+                <td style="<?= $TABLE_CELL ?>"><span class="mobile-label">Description:</span><?= htmlspecialchars($it['name']) ?></td>
+                <?php /* CHANGED - % split -> the % only; fixed / amount split -> the amount (Rs) only */ ?>
+                <?php if (!empty($balance['pct_mode'])): ?>
+                <td style="<?= $TABLE_CELL ?> font-weight:700;"><span class="mobile-label">Percentage:</span><?= htmlspecialchars($it['percent']) ?></td>
+                <?php else: ?>
                 <td style="<?= $TABLE_CELL ?> font-weight:700;"><span class="mobile-label">Amount:</span>&#8377; <?= htmlspecialchars($it['amount']) ?></td>
+                <?php endif; ?>
               </tr>
               <?php endforeach; ?>
             </tbody>
@@ -262,7 +267,7 @@
             <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($balance['total_amount']) ?></td>
           </tr>
           <tr>
-            <td style="<?= $RENT_LABEL ?>">Less: Advance Paid</td>
+            <td style="<?= $RENT_LABEL ?>">Less: Other Amount Paid</td>
             <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($balance['advance_paid']) ?></td>
           </tr>
           <tr>
@@ -286,7 +291,7 @@
             <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($overall['application_fee']) ?></td>
           </tr>
           <tr>
-            <td style="<?= $RENT_LABEL ?>">Advance Amount</td>
+            <td style="<?= $RENT_LABEL ?>">Other Amount</td>
             <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($overall['advance_amount']) ?></td>
           </tr>
           <tr>
@@ -294,7 +299,7 @@
             <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($overall['balance_amount']) ?></td>
           </tr>
           <tr>
-            <td style="<?= $RENT_LABEL ?>">Total (Advance + Balance)</td>
+            <td style="<?= $RENT_LABEL ?>">Total (Other Amount + Balance)</td>
             <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($overall['total_amount']) ?></td>
           </tr>
           <tr>

@@ -56,14 +56,14 @@ function ebMimeOf(string $ext): string {
 
 // Mail heading per stage
 function ebStageTitle(string $stage): string {
-    if ($stage === 'advance') return 'EB Advance Approved';
+    if ($stage === 'advance') return 'EB Other Amount Approved';
     if ($stage === 'balance') return 'EB Balance Approved';
     return 'EB Application Approved';
 }
 
 // Subject:
 //   application → "CMD EB Application Approved - <Media Codes> - <Application Ref No>"
-//   advance     → "CMD EB Advance Approved - <Media Codes>"
+//   advance     → "CMD EB Other Amount Approved - <Media Codes>"
 //   balance     → "CMD EB Balance Approved - <Media Codes>"
 // Empty parts are skipped.
 function ebBuildSubject(string $stage, string $mediaCodes, string $referenceNo = ''): string {
@@ -174,6 +174,8 @@ function ebBuildPayload(array $data): array {
             'payee_name'     => ebText($bal['payeeName'] ?? ''),
             'payee_phone'    => ebText($bal['payeePhone'] ?? ''),
             'items'          => $items,
+            // NEW - split entered in percentages (every item has a %) -> the table shows the % only; else the amount (Rs) only
+            'pct_mode'       => !empty($items) && count(array_filter($items, function ($i) { return $i['percent'] === ''; })) === 0,
             'total_amount'   => ebFmtAmount(isset($bal['totalAmount']) && $bal['totalAmount'] !== '' ? $bal['totalAmount'] : $itemSum),
             'advance_paid'   => ebFmtAmount($bal['advancePaid'] ?? 0),
             'balance_amount' => ebFmtAmount($bal['balanceAmount'] ?? 0),
