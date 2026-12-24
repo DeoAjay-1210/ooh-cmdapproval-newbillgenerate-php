@@ -4,7 +4,7 @@
 // EB Bill Approved mail — sent AFTER an EB bill is approved
 // (Rental Manager for bills below 5000, CMD for 5000 and above).
 // Called by the Node backend with { mailtype: "ebbillapproval", to, cc, data }.
-// No header image and no CMD wording (approver role name only). Meter photo attached.
+// No header image and no CMD wording (approver role name only). Bill summary PDF attached.
 // ─────────────────────────────────────────
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -46,13 +46,9 @@ function sendEbBillMail($payload, $subject, $toAddresses, $ccAddresses, $attachm
         if (!empty(trim($email))) $mail->addCC(trim($email));
     }
 
-    // meter photo attachment; a failed fetch is skipped
+    // bill summary PDF (its bytes come inside the request)
     foreach ($attachments as $att) {
-        $url = trim((string)($att['url'] ?? ''));
-        if ($url === '') continue;
-        $fileData = ebFetchRemoteFile($url);
-        if ($fileData === null) continue;
-        $mail->addStringAttachment($fileData, (string)($att['name'] ?? 'Meter Photo.jpg'), PHPMailer::ENCODING_BASE64, (string)($att['mime'] ?? 'image/jpeg'));
+        $mail->addStringAttachment($att['data'], $att['name'], PHPMailer::ENCODING_BASE64, $att['mime']);
     }
 
     // NEW - same thread for every month's mail of the site
@@ -92,7 +88,7 @@ function processEbBillApprovalRequest(array $data): array {
     $p       = $built['payload'];
     $subject = ebBuildBillSubject((string)$p['media_codes']); // CHANGED - no dates (one thread per site)
 
-    sendEbBillMail($p, $subject, $toAddresses, $ccAddresses, $built['attachment_urls'], $templatePath, ebBillThreadId((string)$p['media_codes']));
+    sendEbBillMail($p, $subject, $toAddresses, $ccAddresses, $built['attachments'], $templatePath, ebBillThreadId((string)$p['media_codes']));
 
     return ["status" => "success", "message" => "Mail sent successfully", "mailCount" => 1];
 }

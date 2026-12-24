@@ -4,7 +4,7 @@
  * Approved by Rental Manager (below 5000) or CMD (5000 and above).
  * No header image and no CMD wording — the approver role name comes from the payload.
  * Sections: Site information · EB connection · Bill details (amount bar) · Notes.
- * Meter photo goes as a mail attachment.
+ * The bill summary PDF goes as a mail attachment.
  *
  * Email-safe: table layout, responsive stacking below 640px, inline styles, no emoji.
  */
@@ -54,7 +54,7 @@ $period_line = ($period !== 'to' ? 'Bill Period: ' . $period : '') . ' | Amount:
 $notes = [];
 if ($remark !== '')          $notes[] = '<strong>Bill Remark:</strong> ' . htmlspecialchars($remark);
 if ($approval_remark !== '') $notes[] = '<strong>Approval Remark:</strong> ' . htmlspecialchars($approval_remark);
-if ($attachment_count > 0)   $notes[] = 'Meter photo attached.';
+if ($attachment_count > 0)   $notes[] = 'EB bill summary PDF attached.';
 ?>
 <!DOCTYPE html>
 <html lang="en">

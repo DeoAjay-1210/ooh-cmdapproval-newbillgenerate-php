@@ -25,6 +25,6 @@ foreach (json_decode(file_get_contents(__DIR__ . '/billPayloads.json'), true) as
     $p       = $built['payload'];
     $subject = ebBuildBillSubject((string)$p['media_codes']);
     file_put_contents("$outDir/$name.html", renderEbBillMail($p, __DIR__ . '/../templates/ebBillManagerTemplate.php'));
-    $files = $names($built['attachment_urls']);
+    $files = $names($built['attachments']);
     echo "$name: $subject → tests/out/$name.html" . ($files !== '' ? " [attachments: $files]" : '') . "\n";
 }

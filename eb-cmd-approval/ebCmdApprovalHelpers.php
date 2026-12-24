@@ -214,7 +214,7 @@ function ebBuildPayload(array $data): array {
 // ─────────────────────────────────────────
 // ✅ NEW — EB bill approved mail (mailtype "ebbillapproval").
 // Approved by Rental Manager (< 5000) or CMD (≥ 5000). No CMD wording unless the
-// approver is the CMD; meter photo goes as the attachment.
+// approver is the CMD; the bill summary PDF is the only attachment.
 // ─────────────────────────────────────────
 
 // Subject: "EB Bill Approved - <Media Codes>"
@@ -233,7 +233,18 @@ function ebBillThreadId(string $mediaCodes): string {
     return '<eb-bill-' . substr(sha1($codes), 0, 20) . '@adinndigital.com>';
 }
 
-// data (from Node) → template payload + attachments (meter photo). Throws on a missing bill.
+// Summary PDF sent by Node inside the request: ['fileName' => ..., 'contentBase64' => ...].
+// → ['name', 'data', 'mime'], or null when it is missing or not a PDF.
+function ebBillPdfAttachment($pdf): ?array {
+    if (!is_array($pdf)) return null;
+    $data = base64_decode((string)($pdf['contentBase64'] ?? ''), true);
+    if ($data === false || strncmp($data, '%PDF-', 5) !== 0) return null;
+    $name = preg_replace('/[^A-Za-z0-9._-]+/', '_', basename((string)($pdf['fileName'] ?? '')));
+    if (!preg_match('/\.pdf$/i', $name)) $name = 'EB_Bill_Summary.pdf';
+    return ['name' => $name, 'data' => $data, 'mime' => 'application/pdf'];
+}
+
+// data (from Node) → template payload + attachments (bill summary PDF). Throws on a missing bill.
 function ebBuildBillPayload(array $data): array {
     $site = is_array($data['site'] ?? null) ? $data['site'] : [];
     $conn = is_array($data['connection'] ?? null) ? $data['connection'] : [];
@@ -280,13 +291,9 @@ function ebBuildBillPayload(array $data): array {
         'approval_remark' => trim((string)($data['approvalRemark'] ?? '')),
     ];
 
-    $attachments = [];
-    $photo = trim((string)($bill['meterPhoto'] ?? ''));
-    if ($photo !== '' && preg_match('#^https?://#i', $photo)) {
-        $ext = ebFileExt($photo);
-        $attachments[] = ['url' => $photo, 'name' => 'Meter Photo.' . $ext, 'mime' => ebMimeOf($ext)];
-    }
+    $pdf = ebBillPdfAttachment($bill['billPdf'] ?? null);
+    $attachments = $pdf === null ? [] : [$pdf];
     $payload['attachment_count'] = count($attachments);
 
-    return ['payload' => $payload, 'attachment_urls' => $attachments];
+    return ['payload' => $payload, 'attachments' => $attachments];
 }

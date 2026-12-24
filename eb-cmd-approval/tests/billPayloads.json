@@ -34,7 +34,10 @@
         "units": 150,
         "amount": 2500,
         "remark": "Oct-Nov bill",
-        "meterPhoto": "https://example.com/eb/meter.jpg"
+        "billPdf": {
+          "fileName": "EB_Bill_Summary_04123456_2026-12.pdf",
+          "contentBase64": "JVBERi0xLjQKJSBzYW1wbGUgZm9yIHRlc3RzL3ByZXZpZXcucGhwCiUlRU9GCg=="
+        }
       },
       "approvedByRole": "Rental Manager",
       "approvalRemark": "OK"
@@ -78,7 +81,10 @@
         "units": 150,
         "amount": 6200,
         "remark": "Oct-Nov bill",
-        "meterPhoto": "https://example.com/eb/meter.jpg"
+        "billPdf": {
+          "fileName": "EB_Bill_Summary_04123456_2026-12.pdf",
+          "contentBase64": "JVBERi0xLjQKJSBzYW1wbGUgZm9yIHRlc3RzL3ByZXZpZXcucGhwCiUlRU9GCg=="
+        }
       },
       "approvedByRole": "CMD",
       "approvalRemark": ""
