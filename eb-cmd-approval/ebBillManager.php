@@ -25,7 +25,7 @@ function renderEbBillMail(array $payload, string $templatePath): string {
 }
 
 // Render + send one EB bill approved email.
-function sendEbBillMail($payload, $subject, $toAddresses, $ccAddresses, $attachments, $templatePath, $threadId = '') {
+function sendEbBillMail($payload, $subject, $toAddresses, $ccAddresses, $attachments, $templatePath) {
     $body = renderEbBillMail($payload, $templatePath);
 
     $mail = new PHPMailer(true);
@@ -51,11 +51,7 @@ function sendEbBillMail($payload, $subject, $toAddresses, $ccAddresses, $attachm
         $mail->addStringAttachment($att['data'], $att['name'], PHPMailer::ENCODING_BASE64, $att['mime']);
     }
 
-    // NEW - same thread for every month's mail of the site
-    if ($threadId !== '') {
-        $mail->addCustomHeader('In-Reply-To', $threadId);
-        $mail->addCustomHeader('References', $threadId);
-    }
+    // no In-Reply-To / References: they pointed to a mail that was never sent, which can look like phishing to Gmail
 
     $mail->Subject = $subject;
     $mail->Body    = $body;
@@ -86,9 +82,9 @@ function processEbBillApprovalRequest(array $data): array {
 
     $built   = ebBuildBillPayload($data['data']);
     $p       = $built['payload'];
-    $subject = ebBuildBillSubject((string)$p['media_codes']); // CHANGED - no dates (one thread per site)
+    $subject = ebBuildBillSubject((string)$p['media_codes']); // CHANGED - no dates (same subject every month)
 
-    sendEbBillMail($p, $subject, $toAddresses, $ccAddresses, $built['attachments'], $templatePath, ebBillThreadId((string)$p['media_codes']));
+    sendEbBillMail($p, $subject, $toAddresses, $ccAddresses, $built['attachments'], $templatePath);
 
     return ["status" => "success", "message" => "Mail sent successfully", "mailCount" => 1];
 }
