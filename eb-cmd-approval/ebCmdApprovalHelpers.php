@@ -125,12 +125,10 @@ function ebBuildPayload(array $data): array {
 
     // ── balance items ──
     $items = [];
-    $itemSum = 0.0;
     if ($bal) {
         foreach ((is_array($bal['items'] ?? null) ? $bal['items'] : []) as $it) {
             if (!is_array($it)) continue;
             $amt = (float)($it['amount'] ?? 0);
-            $itemSum += $amt;
             // CHANGED - + percent (share of the balance when split by percentage; '' when not)
             $pct = (float)($it['percent'] ?? 0);
             $items[] = ['name' => ebText($it['name'] ?? '', 'Item ' . (count($items) + 1)), 'amount' => ebFmtAmount($amt), 'percent' => $pct > 0 ? rtrim(rtrim(number_format($pct, 2, '.', ''), '0'), '.') . '%' : ''];
@@ -166,9 +164,6 @@ function ebBuildPayload(array $data): array {
             'payee_name'  => ebText($adv['payeeName'] ?? ''),
             'payee_phone' => ebText($adv['payeePhone'] ?? ''),
             'amount'      => ebFmtAmount($adv['amount'] ?? 0),
-            // NEW - total EB amount known at advance time + what is left after the advance ('' when not sent)
-            'total_amount'   => (float)($adv['totalAmount'] ?? 0) > 0 ? ebFmtAmount($adv['totalAmount']) : '',
-            'balance_after'  => (float)($adv['totalAmount'] ?? 0) > 0 ? ebFmtAmount(max(0, (float)$adv['totalAmount'] - (float)($adv['amount'] ?? 0))) : '',
         ] : null,
         'balance'        => $bal ? [
             'payee_name'     => ebText($bal['payeeName'] ?? ''),
@@ -176,15 +171,13 @@ function ebBuildPayload(array $data): array {
             'items'          => $items,
             // NEW - split entered in percentages (every item has a %) -> the table shows the % only; else the amount (Rs) only
             'pct_mode'       => !empty($items) && count(array_filter($items, function ($i) { return $i['percent'] === ''; })) === 0,
-            'total_amount'   => ebFmtAmount(isset($bal['totalAmount']) && $bal['totalAmount'] !== '' ? $bal['totalAmount'] : $itemSum),
-            'advance_paid'   => ebFmtAmount($bal['advancePaid'] ?? 0),
+            'advance_paid'   => (float)($bal['advancePaid'] ?? 0) > 0 ? ebFmtAmount($bal['advancePaid']) : '', // only when it is taken off the items
             'balance_amount' => ebFmtAmount($bal['balanceAmount'] ?? 0),
         ] : null,
         'overall'        => ($stage === 'balance' && $ovr) ? [
             'application_fee' => ebFmtAmount($ovr['applicationFee'] ?? 0),
             'advance_amount'  => ebFmtAmount($ovr['advanceAmount'] ?? 0),
             'balance_amount'  => ebFmtAmount($ovr['balanceAmount'] ?? 0),
-            'total_amount'    => ebFmtAmount($ovr['totalAmount'] ?? 0),
             'grand_total'     => ebFmtAmount($ovr['grandTotal'] ?? 0),
         ] : null,
         'requested_by'       => trim((string)($data['requestedBy'] ?? '')),
@@ -197,8 +190,12 @@ function ebBuildPayload(array $data): array {
         'last_reject_reason' => trim((string)($data['lastRejectReason'] ?? '')),
     ];
 
-    // application documents → attachments (application stage only)
+    // application documents → attachments (application stage only); balance → the meter invoice
     $attachments = [];
+    foreach (ebDocuments([['label' => 'Meter Invoice', 'url' => $stage === 'balance' ? ($bal['meterInvoiceUrl'] ?? '') : '']]) as $doc) {
+        $ext = ebFileExt($doc['url']);
+        $attachments[] = ['url' => $doc['url'], 'name' => $doc['label'] . '.' . $ext, 'mime' => ebMimeOf($ext)];
+    }
     if ($stage === 'application') {
         foreach ($payload['application']['documents'] as $doc) {
             $ext  = ebFileExt($doc['url']);

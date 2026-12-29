@@ -78,7 +78,7 @@
   $notes = [];
   if ($remark !== '')     $notes[] = '<strong>Request Remark:</strong> ' . htmlspecialchars($remark);
   if ($cmd_remark !== '') $notes[] = '<strong>CMD Remark:</strong> ' . htmlspecialchars($cmd_remark);
-  if ($attachment_count > 0) $notes[] = $attachment_count . ' application document(s) attached.';
+  if ($attachment_count > 0) $notes[] = $stage === 'balance' ? 'Meter invoice attached.' : $attachment_count . ' application document(s) attached.';
   if ($resubmit_count > 0) {
       $notes[] = 'Resubmitted ' . $resubmit_count . ' time(s)'
           . ($last_reject_reason !== '' ? ' &mdash; last reject reason: ' . htmlspecialchars($last_reject_reason) : '');
@@ -207,17 +207,6 @@
           <?= $info_row('Paid To', htmlspecialchars($advance['payee_name']), 'Phone Number', '<span class="no-auto-link">' . htmlspecialchars($advance['payee_phone']) . '</span>', true) ?>
         </table>
         <table role="presentation" style="width:100%; border-collapse:collapse;">
-          <?php if (($advance['total_amount'] ?? '') !== ''): ?>
-          <?php /* NEW - total EB amount + balance after the advance */ ?>
-          <tr>
-            <td style="<?= $RENT_LABEL ?>">Total Amount</td>
-            <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($advance['total_amount']) ?></td>
-          </tr>
-          <tr>
-            <td style="<?= $RENT_LABEL ?>">Balance after Other Amount</td>
-            <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($advance['balance_after']) ?></td>
-          </tr>
-          <?php endif; ?>
           <tr>
             <td style="<?= $TOTAL_LABEL ?>">Other Amount</td>
             <td style="<?= $TOTAL_VALUE ?>">&#8377; <?= htmlspecialchars($advance['amount']) ?></td>
@@ -262,14 +251,12 @@
         </div>
         <?php endif; ?>
         <table role="presentation" style="width:100%; border-collapse:collapse;">
-          <tr>
-            <td style="<?= $RENT_LABEL ?>">Total Amount</td>
-            <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($balance['total_amount']) ?></td>
-          </tr>
+          <?php if ($balance['advance_paid'] !== ''): ?>
           <tr>
             <td style="<?= $RENT_LABEL ?>">Less: Other Amount Paid</td>
             <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($balance['advance_paid']) ?></td>
           </tr>
+          <?php endif; ?>
           <tr>
             <td style="<?= $TOTAL_LABEL ?>">Balance Amount</td>
             <td style="<?= $TOTAL_VALUE ?>">&#8377; <?= htmlspecialchars($balance['balance_amount']) ?></td>
@@ -297,10 +284,6 @@
           <tr>
             <td style="<?= $RENT_LABEL ?>">Balance Amount</td>
             <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($overall['balance_amount']) ?></td>
-          </tr>
-          <tr>
-            <td style="<?= $RENT_LABEL ?>">Total (Other Amount + Balance)</td>
-            <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($overall['total_amount']) ?></td>
           </tr>
           <tr>
             <td style="<?= $TOTAL_LABEL ?>">Grand Total (incl. Application Fee)</td>

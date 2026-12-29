@@ -125,8 +125,7 @@
       "advance": {
         "payeeName": "Ramesh",
         "payeePhone": "9876543210",
-        "amount": 10000,
-        "totalAmount": 50000
+        "amount": 10000
       },
       "balance": null,
       "overall": null,
@@ -189,8 +188,7 @@
       "advance": {
         "payeeName": "Ramesh",
         "payeePhone": "9876543210",
-        "amount": 10000,
-        "totalAmount": 50000
+        "amount": 10000
       },
       "balance": {
         "payeeName": "Ramesh",
@@ -206,18 +204,21 @@
           },
           {
             "name": "Line Shifting",
-            "amount": 45000
+            "amount": 30000
+          },
+          {
+            "name": "Meter",
+            "amount": 5000
           }
         ],
-        "totalAmount": 50000,
-        "advancePaid": 10000,
+        "meterInvoiceUrl": "https://example.com/eb/meter-invoice.pdf",
+        "advancePaid": 0,
         "balanceAmount": 40000
       },
       "overall": {
         "applicationFee": 1800,
         "advanceAmount": 10000,
         "balanceAmount": 40000,
-        "totalAmount": 50000,
         "grandTotal": 51800
       },
       "remark": "",
