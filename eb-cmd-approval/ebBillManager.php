@@ -4,6 +4,7 @@
 // EB Bill Approved mail — sent AFTER an EB bill is approved
 // (Rental Manager for bills below 5000, CMD for 5000 and above).
 // Called by the Node backend with { mailtype: "ebbillapproval", to, cc, data }.
+// mailtype "eblandownerpayment": the fixed EB amount paid to a landowner (data.landowner), own sender name and subject.
 // No header image and no CMD wording (approver role name only). Bill summary PDF attached.
 // ─────────────────────────────────────────
 
@@ -25,7 +26,7 @@ function renderEbBillMail(array $payload, string $templatePath): string {
 }
 
 // Render + send one EB bill approved email.
-function sendEbBillMail($payload, $subject, $toAddresses, $ccAddresses, $attachments, $templatePath) {
+function sendEbBillMail($payload, $subject, $toAddresses, $ccAddresses, $attachments, $templatePath, $fromName = 'EB Bill Approved') {
     $body = renderEbBillMail($payload, $templatePath);
 
     $mail = new PHPMailer(true);
@@ -35,7 +36,7 @@ function sendEbBillMail($payload, $subject, $toAddresses, $ccAddresses, $attachm
     $mail->SMTPAuth = false;
     $mail->Port     = 25;
 
-    $mail->setFrom('noreply@adinndigital.com', 'EB Bill Approved');
+    $mail->setFrom('noreply@adinndigital.com', $fromName);
     $mail->isHTML(true);
     $mail->CharSet = 'UTF-8';
 
@@ -60,9 +61,11 @@ function sendEbBillMail($payload, $subject, $toAddresses, $ccAddresses, $attachm
 
 /** Validate the request, build the payload and send ONE mail. */
 function processEbBillApprovalRequest(array $data): array {
-    if (empty($data['mailtype']) || $data['mailtype'] !== 'ebbillapproval') {
-        throw new InvalidArgumentException("mailtype must be 'ebbillapproval'");
+    $mailType = $data['mailtype'] ?? '';
+    if (!in_array($mailType, ['ebbillapproval', 'eblandownerpayment'], true)) {
+        throw new InvalidArgumentException("mailtype must be 'ebbillapproval' or 'eblandownerpayment'");
     }
+    $isLandowner = $mailType === 'eblandownerpayment';
     if (empty($data['to'])) {
         throw new InvalidArgumentException("'to' address is required");
     }
@@ -80,11 +83,15 @@ function processEbBillApprovalRequest(array $data): array {
         throw new RuntimeException("Template file not found");
     }
 
+    if ($isLandowner && (empty($data['data']['landowner']) || !is_array($data['data']['landowner']))) {
+        throw new InvalidArgumentException("'data.landowner' object is required");
+    }
+
     $built   = ebBuildBillPayload($data['data']);
     $p       = $built['payload'];
-    $subject = ebBuildBillSubject((string)$p['media_codes']); // CHANGED - no dates (same subject every month)
+    $subject = ebBuildBillSubject((string)$p['media_codes'], (string)$p['mail_title']); // CHANGED - no dates (same subject every month)
 
-    sendEbBillMail($p, $subject, $toAddresses, $ccAddresses, $built['attachments'], $templatePath);
+    sendEbBillMail($p, $subject, $toAddresses, $ccAddresses, $built['attachments'], $templatePath, (string)$p['mail_title']);
 
     return ["status" => "success", "message" => "Mail sent successfully", "mailCount" => 1];
 }

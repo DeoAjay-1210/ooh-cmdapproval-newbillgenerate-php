@@ -220,9 +220,9 @@ function ebBuildPayload(array $data): array {
 // Subject: "EB Bill Approved - <Media Codes>"
 // CHANGED - no bill dates in the subject: every month's mail of a site has the SAME subject,
 // so the mail app can group them (the bill period is shown in the mail body).
-function ebBuildBillSubject(string $mediaCodes): string {
+function ebBuildBillSubject(string $mediaCodes, string $title = 'EB Bill Approved'): string {
     $codes = trim($mediaCodes);
-    return 'EB Bill Approved' . ($codes !== '' ? ' - ' . $codes : '');
+    return $title . ($codes !== '' ? ' - ' . $codes : '');
 }
 
 // Summary PDF sent by Node inside the request: ['fileName' => ..., 'contentBase64' => ...].
@@ -254,9 +254,22 @@ function ebBuildBillPayload(array $data): array {
         ];
     }
     $approver = trim((string)($data['approvedByRole'] ?? ''));
+    $owner = is_array($data['landowner'] ?? null) ? $data['landowner'] : null; // landowner payment only
 
     $payload = [
-        'mail_title'      => 'EB Bill Approved',
+        'mail_title'      => $owner ? 'Landowner EB Payment Approved' : 'EB Bill Approved',
+        'landowner'       => $owner ? [
+            'name'       => ebText($owner['name'] ?? ''),
+            'phone'      => ebText($owner['phone'] ?? ''),
+            'bank_name'  => ebText($owner['bankName'] ?? ''),
+            'account_no' => ebText($owner['accountNumber'] ?? ''),
+            'ifsc'       => ebText(strtoupper((string)($owner['ifsc'] ?? ''))),
+            'last_month' => ebText($data['lastBillMonth'] ?? ''),
+            'current_month' => ebText($data['currentBillMonth'] ?? ''),
+            'approver'   => ebText($data['approvedByName'] ?? ''),
+            'approved_on' => ebText($data['approvedOn'] ?? ''),
+            'executive'  => ebText($data['executiveName'] ?? ''),
+        ] : null,
         'approved_by'     => $approver,
         'media_name'      => trim((string)($site['mediaName'] ?? '')),
         'media_codes'     => trim((string)($site['mediaCodes'] ?? '')),

@@ -20,6 +20,7 @@ $address          = $payload['address']         ?? '';
 $faces            = $payload['faces']           ?? [];
 $connection       = $payload['connection']      ?? [];
 $bill             = $payload['bill']            ?? [];
+$landowner        = $payload['landowner']       ?? null; // set = fixed amount paid to the landowner
 $remark           = $payload['remark']          ?? '';
 $approval_remark  = $payload['approval_remark'] ?? '';
 $attachment_count = (int)($payload['attachment_count'] ?? 0);
@@ -47,12 +48,13 @@ $info_row = function ($l1, $v1, $l2, $v2, $last = false) use ($CELL_L, $CELL_R, 
 $h = function ($v) { return htmlspecialchars(ebText($v)); };
 
 $period = trim(($bill['from'] ?? '') . ' to ' . ($bill['to'] ?? ''));
-$intro  = 'EB bill approved' . ($approved_by !== '' ? ' by ' . $approved_by : '') . '.';
+$intro  = ($landowner ? 'Landowner EB payment approved' : 'EB bill approved') . ($approved_by !== '' ? ' by ' . $approved_by : '') . '.';
 // NEW - the subject has no dates now, so the bill period + amount are shown right at the top
-$period_line = ($period !== 'to' ? 'Bill Period: ' . $period : '') . ' | Amount: ₹ ' . ($bill['amount'] ?? '0');
+$month_line  = $landowner ? 'Last Bill Month: ' . $landowner['last_month'] . ' | Current Bill Month: ' . $landowner['current_month'] : '';
+$period_line = ($period !== 'to' ? ($landowner ? 'Payment Period: ' : 'Bill Period: ') . $period : '') . ' | Amount: ₹ ' . ($bill['amount'] ?? '0');
 
 $notes = [];
-if ($remark !== '')          $notes[] = '<strong>Bill Remark:</strong> ' . htmlspecialchars($remark);
+if ($remark !== '')          $notes[] = '<strong>' . ($landowner ? 'Rental Executive' : 'Bill') . ' Remark:</strong> ' . htmlspecialchars($remark);
 if ($approval_remark !== '') $notes[] = '<strong>Approval Remark:</strong> ' . htmlspecialchars($approval_remark);
 if ($attachment_count > 0)   $notes[] = 'EB bill summary PDF attached.';
 ?>
@@ -103,6 +105,9 @@ if ($attachment_count > 0)   $notes[] = 'EB bill summary PDF attached.';
     <!-- INTRODUCTION -->
     <h2 style="margin:0 0 6px 0; font-size:18px; line-height:1.3; color:#17171a; font-weight:700;">Hello Team,</h2>
     <p style="margin:0 0 8px 0; font-size:13px; line-height:1.65; color:#63636a;"><?= htmlspecialchars($intro) ?></p>
+    <?php if ($month_line !== ''): ?>
+    <p style="margin:0 0 6px 0; font-size:14px; line-height:1.5; color:#17171a; font-weight:800;"><?= htmlspecialchars($month_line) ?></p>
+    <?php endif; ?>
     <p style="margin:0 0 20px 0; font-size:14px; line-height:1.5; color:#17171a; font-weight:800;"><?= htmlspecialchars(ltrim($period_line, ' |')) ?></p>
 
     <!-- SITE INFORMATION -->
@@ -141,6 +146,20 @@ if ($attachment_count > 0)   $notes[] = 'EB bill summary PDF attached.';
       <?php endif; ?>
     </div>
 
+    <?php if ($landowner): ?>
+    <!-- LANDOWNER -->
+    <div style="<?= $SECTION_CARD ?>">
+      <div style="<?= $SECTION_HEAD ?>">
+        <span style="<?= $BADGE ?>">LO</span>
+        Landowner
+      </div>
+      <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
+        <?= $info_row('Landowner Name', $h($landowner['name']), 'Phone', '<span class="no-auto-link">' . $h($landowner['phone']) . '</span>') ?>
+        <?= $info_row('Bank Name', $h($landowner['bank_name']), 'Account Number', '<span class="no-auto-link">' . $h($landowner['account_no']) . '</span>') ?>
+        <?= $info_row('IFSC', '<span class="no-auto-link">' . $h($landowner['ifsc']) . '</span>', 'Service Connection No', '<span class="no-auto-link">' . $h($connection['sc_no'] ?? '') . '</span>', true) ?>
+      </table>
+    </div>
+    <?php else: ?>
     <!-- EB CONNECTION -->
     <div style="<?= $SECTION_CARD ?>">
       <div style="<?= $SECTION_HEAD ?>">
@@ -154,19 +173,28 @@ if ($attachment_count > 0)   $notes[] = 'EB bill summary PDF attached.';
       </table>
     </div>
 
+    <?php endif; ?>
+
     <!-- BILL DETAILS -->
     <div style="<?= $SECTION_CARD ?>">
       <div style="<?= $SECTION_HEAD ?>">
         <span style="<?= $BADGE ?>">BD</span>
-        Bill Details
+        <?= $landowner ? 'Payment Details' : 'Bill Details' ?>
+
       </div>
       <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
+        <?php if ($landowner): ?>
+        <?= $info_row('Last Bill Month', $h($landowner['last_month']), 'Current Bill Month', $h($landowner['current_month'])) ?>
+        <?= $info_row('Payment Period', $h($period), 'Approved On', $h($landowner['approved_on'])) ?>
+        <?= $info_row('Rental Executive', $h($landowner['executive']), 'Approved By', $h(trim($approved_by . ($landowner['approver'] !== '–' ? ' (' . $landowner['approver'] . ')' : ''))), true) ?>
+        <?php else: ?>
         <?= $info_row('Bill Period', $h($period), 'Bill Days', htmlspecialchars((string)($bill['days'] ?? 0))) ?>
         <?= $info_row('Units', htmlspecialchars((string)($bill['units'] ?? '0')), 'Approved By', $h($approved_by), true) ?>
+        <?php endif; ?>
       </table>
       <table role="presentation" style="width:100%; border-collapse:collapse;">
         <tr>
-          <td style="<?= $TOTAL_LABEL ?>">Bill Amount</td>
+          <td style="<?= $TOTAL_LABEL ?>"><?= $landowner ? 'Payment Amount' : 'Bill Amount' ?></td>
           <td style="<?= $TOTAL_VALUE ?>">&#8377; <?= htmlspecialchars($bill['amount'] ?? '0') ?></td>
         </tr>
       </table>
