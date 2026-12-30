@@ -15,7 +15,7 @@ $names = function ($atts) { return implode(', ', array_map(function ($a) { retur
 foreach (json_decode(file_get_contents(__DIR__ . '/payloads.json'), true) as $name => $request) {
     $built   = ebBuildPayload($request['data']);
     $subject = ebBuildSubject($built['payload']['stage'], (string)$built['payload']['media_codes'], (string)$built['payload']['reference_no']);
-    file_put_contents("$outDir/$name.html", renderEbCmdMail($built['payload'], __DIR__ . '/../templates/ebCmdTemplate.php'));
+    file_put_contents("$outDir/$name.html", renderEbCmdMail($built['payload'], __DIR__ . '/../templates/' . ebTemplateFile($built['payload']['stage'])));
     $files = $names($built['attachment_urls']);
     echo "$name: $subject → tests/out/$name.html" . ($files !== '' ? " [attachments: $files]" : '') . "\n";
 }

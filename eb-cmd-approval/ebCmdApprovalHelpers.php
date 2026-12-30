@@ -54,17 +54,22 @@ function ebMimeOf(string $ext): string {
     return $map[$ext] ?? 'application/octet-stream';
 }
 
-// Mail heading per stage
+// Template per stage: application has the license mail layout (see ebApplicationTemplate.php)
+function ebTemplateFile(string $stage): string {
+    return strtolower(trim($stage)) === 'application' ? 'ebApplicationTemplate.php' : 'ebCmdTemplate.php';
+}
+
+// Mail heading per stage (also used in the subject).
 function ebStageTitle(string $stage): string {
     if ($stage === 'advance') return 'EB Other Amount Approved';
-    if ($stage === 'balance') return 'EB Balance Approved';
+    if ($stage === 'balance') return 'EB Balance Amount Approved';
     return 'EB Application Approved';
 }
 
 // Subject:
 //   application → "CMD EB Application Approved - <Media Codes> - <Application Ref No>"
 //   advance     → "CMD EB Other Amount Approved - <Media Codes>"
-//   balance     → "CMD EB Balance Approved - <Media Codes>"
+//   balance     → "CMD EB Balance Amount Approved - <Media Codes>"
 // Empty parts are skipped.
 function ebBuildSubject(string $stage, string $mediaCodes, string $referenceNo = ''): string {
     $parts = [trim($mediaCodes)];

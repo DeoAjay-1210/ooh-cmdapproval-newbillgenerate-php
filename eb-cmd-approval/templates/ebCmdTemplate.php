@@ -172,7 +172,7 @@
       <div style="<?= $SECTION_CARD ?>">
         <div style="<?= $SECTION_HEAD ?>">
           <span style="<?= $BADGE ?>">AD</span>
-          EB Application Details
+          Application Details
         </div>
         <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
           <?= $info_row("Applicant's Name", htmlspecialchars($application['applicant_name'] ?? '–'), 'Date of Application', htmlspecialchars($application['date'] ?? '–')) ?>
@@ -201,10 +201,10 @@
       <div style="<?= $SECTION_CARD ?>">
         <div style="<?= $SECTION_HEAD ?>">
           <span style="<?= $BADGE ?>">OA</span>
-          EB Other Amount
+          Other Amount
         </div>
         <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
-          <?= $info_row('Paid To', htmlspecialchars($advance['payee_name']), 'Phone Number', '<span class="no-auto-link">' . htmlspecialchars($advance['payee_phone']) . '</span>', true) ?>
+          <tr><td colspan="2" style="<?= $CELL_L ?> border-right:0; border-bottom:0;"><div style="<?= $INFO_LABEL ?>">Person</div><div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars($advance['payee_name']) ?></div></td></tr>
         </table>
         <table role="presentation" style="width:100%; border-collapse:collapse;">
           <tr>
@@ -220,10 +220,10 @@
       <div style="<?= $SECTION_CARD ?>">
         <div style="<?= $SECTION_HEAD ?>">
           <span style="<?= $BADGE ?>">BA</span>
-          EB Balance
+          Balance
         </div>
         <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
-          <?= $info_row('Paid To', htmlspecialchars($balance['payee_name']), 'Phone Number', '<span class="no-auto-link">' . htmlspecialchars($balance['payee_phone']) . '</span>', true) ?>
+          <tr><td colspan="2" style="<?= $CELL_L ?> border-right:0; border-bottom:0;"><div style="<?= $INFO_LABEL ?>">Person</div><div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars($balance['payee_name']) ?></div></td></tr>
         </table>
         <?php if (!empty($balance['items'])): ?>
         <div style="width:100%; overflow-x:auto; border-top:1px solid #eadfe0;">

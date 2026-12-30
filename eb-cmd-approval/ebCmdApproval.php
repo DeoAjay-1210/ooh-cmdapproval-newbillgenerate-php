@@ -84,7 +84,7 @@ function processEbCmdApprovalRequest(array $data): array {
     if (is_string($toAddresses)) $toAddresses = explode(',', $toAddresses);
     if (is_string($ccAddresses)) $ccAddresses = explode(',', $ccAddresses);
 
-    $templatePath = __DIR__ . '/templates/ebCmdTemplate.php';
+    $templatePath = __DIR__ . '/templates/' . ebTemplateFile((string)($data['data']['stage'] ?? ''));
     if (!file_exists($templatePath)) {
         throw new RuntimeException("Template file not found");
     }
