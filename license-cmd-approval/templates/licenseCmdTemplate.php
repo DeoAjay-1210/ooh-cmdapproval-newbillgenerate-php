@@ -385,6 +385,19 @@ if ($resubmit_count > 0) {
           <td style="<?= $TOTAL_LABEL ?>">Application Amount</td>
           <td style="<?= $TOTAL_VALUE ?>">&#8377; <?= htmlspecialchars(lcText($application['amount'], '0')) ?></td>
         </tr>
+        <?php // ✅ NEW — Chennai: payment option (DD → beneficiary name)
+        if (($application['payment_type'] ?? '') !== ''): ?>
+        <tr>
+          <td style="<?= $RENT_LABEL ?>">Payment Option</td>
+          <td style="<?= $RENT_VALUE ?>"><?= htmlspecialchars($application['payment_type']) ?></td>
+        </tr>
+        <?php if (($application['dd_beneficiary'] ?? '') !== ''): ?>
+        <tr>
+          <td style="<?= $RENT_LABEL ?>">DD Beneficiary Name</td>
+          <td style="<?= $RENT_VALUE ?>"><?= htmlspecialchars($application['dd_beneficiary']) ?></td>
+        </tr>
+        <?php endif; ?>
+        <?php endif; ?>
       </table>
       <?php endif; ?>
     </div>
@@ -486,10 +499,55 @@ if ($resubmit_count > 0) {
           <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($amount['flag_amount']) ?></td>
         </tr>
         <?php endif; ?>
+        <?php // ✅ NEW — other cities: application fee + LWF; all: GST
+        if (!empty($amount['show_app_fee'])): ?>
+        <tr>
+          <td style="<?= $RENT_LABEL ?>">Application Fee</td>
+          <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($amount['app_fee_amount']) ?></td>
+        </tr>
+        <?php endif; ?>
+        <?php if (!empty($amount['show_gst'])): ?>
+        <tr>
+          <td style="<?= $RENT_LABEL ?>">GST</td>
+          <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($amount['gst_amount']) ?></td>
+        </tr>
+        <?php endif; ?>
+        <?php if (!empty($amount['show_lwf'])): ?>
+        <tr>
+          <td style="<?= $RENT_LABEL ?>">LWF</td>
+          <td style="<?= $RENT_VALUE ?>">&#8377; <?= htmlspecialchars($amount['lwf_amount']) ?></td>
+        </tr>
+        <?php endif; ?>
         <tr>
           <td style="<?= $TOTAL_LABEL ?>">Total Amount</td>
           <td style="<?= $TOTAL_VALUE ?>">&#8377; <?= htmlspecialchars($amount['total_amount']) ?></td>
         </tr>
+        <?php // ✅ NEW — payment option (DD → beneficiary names)
+        if (($amount['payment_type'] ?? '') !== ''): ?>
+        <tr>
+          <td style="<?= $RENT_LABEL ?>">Payment Option</td>
+          <td style="<?= $RENT_VALUE ?>"><?= htmlspecialchars($amount['payment_type']) ?></td>
+        </tr>
+        <?php foreach (($amount['dd_beneficiaries'] ?? []) as $b): ?>
+        <tr>
+          <td style="<?= $RENT_LABEL ?>">DD Beneficiary (<?= htmlspecialchars($b['label']) ?>)</td>
+          <td style="<?= $RENT_VALUE ?>"><?= htmlspecialchars($b['name']) ?></td>
+        </tr>
+        <?php endforeach; ?>
+        <?php endif; ?>
+        <?php // ✅ NEW — flag amount payment option (DD → beneficiary name)
+        if (($amount['flag_payment_type'] ?? '') !== ''): ?>
+        <tr>
+          <td style="<?= $RENT_LABEL ?>">Flag Amount Payment Option</td>
+          <td style="<?= $RENT_VALUE ?>"><?= htmlspecialchars($amount['flag_payment_type']) ?></td>
+        </tr>
+        <?php if (($amount['flag_dd_beneficiary'] ?? '') !== ''): ?>
+        <tr>
+          <td style="<?= $RENT_LABEL ?>">DD Beneficiary (Flag Amount)</td>
+          <td style="<?= $RENT_VALUE ?>"><?= htmlspecialchars($amount['flag_dd_beneficiary']) ?></td>
+        </tr>
+        <?php endif; ?>
+        <?php endif; ?>
       </table>
     </div>
     <?php endif; ?>

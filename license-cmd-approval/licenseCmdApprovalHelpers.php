@@ -152,6 +152,9 @@ function lcBuildPayload(array $data): array {
         ]));
     }
 
+    // ✅ NEW — Chennai vs other cities (amount rows / payment block differ)
+    $isChennai = stripos((string)($media['city'] ?? ''), 'chennai') !== false;
+
     // ── Application ──
     $application = null;
     if ($app) {
@@ -175,6 +178,10 @@ function lcBuildPayload(array $data): array {
             'no_of_years'   => lcFmtNumber($app['noOfYears'] ?? null),
             'documents'     => lcDocuments($app['documents'] ?? []),
             'boundary'      => lcHoardingBoundary($app['hoardingBoundary'] ?? null), // ✅ NEW
+            // ✅ NEW — Chennai application fee payment option (DD → beneficiary name)
+            'payment_type'  => $isChennai ? trim((string)($app['paymentType'] ?? '')) : '',
+            'dd_beneficiary'=> $isChennai && strtoupper(trim((string)($app['paymentType'] ?? ''))) === 'DD'
+                ? trim((string)($app['ddBeneficiaryName'] ?? '')) : '',
         ];
     }
 
@@ -196,12 +203,44 @@ function lcBuildPayload(array $data): array {
         $flag        = $flagEnabled ? (float)($amount['flagAmount'] ?? 0) : 0.0;
         $total       = isset($amount['totalAmount']) && $amount['totalAmount'] !== '' ? (float)$amount['totalAmount'] : $license + $other + $flag;
 
+        // ✅ NEW — GST / LWF / application fee + payment option (DD → beneficiary names)
+        $gstEnabled  = (int)($amount['gstEnabled'] ?? 0) === 1;
+        $gst         = (float)($amount['gstAmount'] ?? 0);
+        $lwf         = (float)($amount['lwfAmount'] ?? 0);
+        $appFee      = (float)($amount['applicationFeeAmount'] ?? 0);
+        $payType     = trim((string)($amount['paymentType'] ?? ''));
+        $ddRaw       = is_array($amount['ddBeneficiaries'] ?? null) ? $amount['ddBeneficiaries'] : [];
+        $dd          = [];
+        if (strtoupper($payType) === 'DD') {
+            foreach ([
+                'licenseLwf'     => $isChennai ? 'License Fee' : 'License Fee + LWF',
+                'gst'            => 'GST',
+                'applicationFee' => 'Application Fee',
+            ] as $k => $lbl) {
+                if ($isChennai && $k === 'applicationFee') continue;
+                $name = trim((string)($ddRaw[$k] ?? ''));
+                if ($name !== '') $dd[] = ['label' => $lbl, 'name' => $name];
+            }
+        }
+
         $amountOut = [
             'years'          => $years,
             'license_amount' => lcFmtAmount($license),
             'other_amount'   => lcFmtAmount($other),
             'flag_enabled'   => $flagEnabled,
             'flag_amount'    => lcFmtAmount($flag),
+            'is_chennai'     => $isChennai,
+            'show_gst'       => $gstEnabled || $gst > 0,
+            'gst_amount'     => lcFmtAmount($gst),
+            'show_lwf'       => !$isChennai || $lwf > 0,
+            'lwf_amount'     => lcFmtAmount($lwf),
+            'show_app_fee'   => !$isChennai,
+            'app_fee_amount' => lcFmtAmount($appFee),
+            'payment_type'   => $payType,
+            'dd_beneficiaries' => $dd,
+            // ✅ NEW — flag amount payment option + DD beneficiary
+            'flag_payment_type'   => $flagEnabled ? trim((string)($amount['flagPaymentType'] ?? '')) : '',
+            'flag_dd_beneficiary' => $flagEnabled ? trim((string)($amount['flagDdBeneficiary'] ?? '')) : '',
             'total_amount'   => lcFmtAmount($total),
         ];
     }
