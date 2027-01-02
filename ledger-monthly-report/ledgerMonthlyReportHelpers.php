@@ -49,8 +49,9 @@ function lmrAddressList($v): array {
     return $out;
 }
 
+// Subject: "CMD Bills Approved - <Month>" (same pattern as the EB / License mails)
 function lmrBuildSubject(string $reportMonth): string {
-    return 'Approved Bills Report' . ($reportMonth !== '' ? ' – ' . $reportMonth : '');
+    return 'CMD Bills Approved' . ($reportMonth !== '' ? ' - ' . $reportMonth : '');
 }
 
 /** one summary block (a group or the total) → values for the template */
@@ -105,12 +106,11 @@ function lmrFmtPeriod(string $text): string {
 function lmrBuildPayload(array $data): array {
     $reportMonth = trim((string)($data['reportMonth'] ?? ''));
     return [
-        'mail_title'   => 'Approved Bills Report',
+        'mail_title'   => 'Bills Approved',
         'report_month' => $reportMonth,
         'period'       => lmrFmtPeriod(trim((string)($data['periodText'] ?? ''))), // ✅ CHANGED — 01 Nov 2026 to 30 Nov 2026
         'groups'       => array_map('lmrBlock', is_array($data['groups'] ?? null) ? $data['groups'] : []),
         'total'        => lmrBlock($data['total'] ?? []),
         'generated_at' => trim((string)($data['generatedAt'] ?? '')),
-        'file_name'    => trim((string)($data['fileName'] ?? '')),
     ];
 }

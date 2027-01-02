@@ -1,29 +1,30 @@
 <?php
 /**
  * Approved Bills Report - Email Template
- * Bills CMD-approved in the previous month (Bill / New Bill / Advance), grouped like the
- * Dashboard "Approved" card. Full list in the attached Excel ("Approved Bills" sheet).
+ * Bills CMD-approved in the previous month (Bill / New Bill / Advance): bills, sites and total.
+ * The amounts per bill type and the full list are in the attached Excel ("Approved Bills" sheet).
  *
- * Email-safe: table layout, responsive stacking below 640px, inline styles, no emoji.
+ * Do not add the bill type / amount table here again: Gmail shows "This message might be dangerous"
+ * with it and not without it (tested 02-Jan-2027, same Excel attached).
  */
 
 $payload = $payload ?? [];
 
-$mail_title   = $payload['mail_title']   ?? 'Approved Bills Report';
+$mail_title   = $payload['mail_title']   ?? 'Bills Approved';
 $report_month = $payload['report_month'] ?? '';
 $period       = $payload['period']       ?? '';
-$groups       = $payload['groups']       ?? [];
 $total        = $payload['total']        ?? ['bills' => 0, 'sites' => 0, 'amount' => '0'];
-$generated_at = $payload['generated_at'] ?? '';
-$file_name    = $payload['file_name']    ?? '';
 
 $SECTION_CARD = 'width:100%; margin:0 0 18px 0; border:1px solid #eadfe0; border-radius:12px; overflow:hidden; background:#ffffff;';
 $SECTION_HEAD = 'padding:13px 16px; border-bottom:1px solid #eadfe0; background:#ffffff; color:#df1128; font-size:14px; line-height:1.2; font-weight:800; letter-spacing:0.35px; text-transform:uppercase;';
 $BADGE        = 'display:inline-block; width:30px; height:30px; line-height:30px; margin-right:10px; border-radius:8px; background:#e2182d; color:#ffffff; text-align:center; font-size:11px; font-weight:800; vertical-align:middle;';
-$TABLE_HEAD   = 'border:1px solid #eadfe0; background:#f8eef0; color:#2d2d31; font-size:11px; font-weight:700; padding:10px 12px; text-align:center; vertical-align:middle; white-space:nowrap;';
-$TABLE_CELL   = 'border:1px solid #eadfe0; background:#ffffff; color:#2d2d31; font-size:12px; font-weight:600; padding:10px 12px; text-align:center; vertical-align:middle;';
-$TOTAL_CELL   = 'border:1px solid #e2182d; background:#e2182d; color:#ffffff; font-size:12px; font-weight:800; padding:11px 12px; text-align:center; vertical-align:middle;';
+$INFO_LABEL   = 'margin:0 0 5px 0; color:#797980; font-size:10px; line-height:1.2; font-weight:700; letter-spacing:0.45px; text-transform:uppercase;';
+$INFO_VALUE   = 'margin:0; color:#17171a; font-size:14px; line-height:1.45; font-weight:700; word-break:break-word;';
+$TOTAL_LABEL  = 'padding:13px 14px; border-bottom:0; background:#e2182d; color:#ffffff; text-align:left; font-size:14px; font-weight:800;';
+$TOTAL_VALUE  = 'padding:13px 14px; border-bottom:0; background:#e2182d; color:#ffffff; text-align:right; font-size:14px; font-weight:800; white-space:nowrap;';
 $NOTE         = 'margin:0 0 4px 0; color:#55555b; font-size:11px; line-height:1.6;';
+$CELL_L       = 'width:50%; padding:15px 16px; border-right:1px solid #eadfe0; border-bottom:1px solid #eadfe0; vertical-align:middle;';
+$CELL_R       = 'width:50%; padding:15px 16px; border-bottom:1px solid #eadfe0; vertical-align:middle;';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,88 +33,178 @@ $NOTE         = 'margin:0 0 4px 0; color:#55555b; font-size:11px; line-height:1.
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= htmlspecialchars($mail_title) ?></title>
 <style>
-  a, a[x-apple-data-detectors], .no-auto-link, .no-auto-link a {
-    color: inherit !important; text-decoration: none !important; font-size: inherit !important;
-    font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important;
+  /* Override auto-generated blue hyperlinks from email clients (Gmail, Apple Mail, Outlook) */
+  a,
+  .responsive-table td a,
+  .responsive-table a,
+  a[x-apple-data-detectors],
+  .no-auto-link,
+  .no-auto-link a {
+    color: inherit !important;
+    text-decoration: none !important;
+    font-size: inherit !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
   }
+
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 28px 12px; background: #eef0f2; font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: #202024; }
+
+  body {
+    margin: 0;
+    padding: 28px 12px;
+    background: #eef0f2;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #202024;
+  }
+
   table { border-spacing: 0; }
+
   .mobile-label { display: none; }
+
   @media only screen and (max-width: 640px) {
     body { padding: 0; background: #ffffff; }
+
     .email-shell { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+
     .main-content { padding: 18px 12px 4px 12px !important; }
-    .footer-table td { display: block !important; width: 100% !important; padding: 14px 16px !important; text-align: left !important; }
+
+    .media-grid,
+    .media-grid tbody,
+    .media-grid tr,
+    .media-grid td,
+    .split-table,
+    .split-table tbody,
+    .split-table tr,
+    .split-column,
+    .owner-summary-table,
+    .owner-summary-table tbody,
+    .owner-summary-table tr,
+    .owner-summary-column {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    .media-grid td,
+    .split-column:first-child,
+    .owner-summary-column:first-child {
+      border-right: 0 !important;
+      border-bottom: 1px solid #eadfe0 !important;
+    }
+
+    .footer-table td {
+      display: block !important;
+      width: 100% !important;
+      padding: 14px 16px !important;
+      text-align: left !important;
+    }
+
     .responsive-table thead { display: none !important; }
-    .responsive-table, .responsive-table tbody, .responsive-table tr, .responsive-table td { display: block !important; width: 100% !important; }
-    .responsive-table tr { margin: 0 0 10px 0 !important; border: 1px solid #eadfe0 !important; border-radius: 8px !important; overflow: hidden !important; }
-    .responsive-table td { padding: 8px 10px !important; border: 0 !important; border-bottom: 1px solid #eadfe0 !important; text-align: left !important; }
+
+    .responsive-table,
+    .responsive-table tbody,
+    .responsive-table tr,
+    .responsive-table td {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    .responsive-table tr {
+      margin: 0 0 10px 0 !important;
+      border: 1px solid #eadfe0 !important;
+      border-radius: 8px !important;
+      overflow: hidden !important;
+    }
+
+    .responsive-table td {
+      padding: 8px 10px !important;
+      border: 0 !important;
+      border-bottom: 1px solid #eadfe0 !important;
+      text-align: left !important;
+      white-space: normal !important;
+    }
+
     .responsive-table td:last-child { border-bottom: 0 !important; }
-    .mobile-label { display: inline-block !important; min-width: 110px; font-weight: 800; }
+
+    .mobile-label {
+      display: inline-block !important;
+      min-width: 110px;
+      color: #b8192d;
+      font-weight: 800;
+    }
   }
 </style>
 </head>
 <body>
 <div class="email-shell" style="width:100%; max-width:920px; margin:0 auto; background:#ffffff; border:1px solid #e2e4e7; border-radius:14px; overflow:hidden; box-shadow:0 8px 30px rgba(28,28,32,0.10);">
 
-  <!-- HEADER (text only, no image) -->
-  <table role="presentation" style="width:100%; border-collapse:collapse; background:#e2182d;">
-    <tr>
-      <td style="padding:20px 28px; color:#ffffff; font-size:20px; line-height:1.2; font-weight:800; letter-spacing:1px;">ADINN</td>
-      <td style="padding:20px 28px; color:#ffffff; font-size:15px; line-height:1.2; font-weight:700; text-align:right; text-transform:uppercase; letter-spacing:0.5px;"><?= htmlspecialchars($mail_title) ?></td>
-    </tr>
-  </table>
+  <!-- HEADER -->
+  <div style="width:100%; line-height:0; font-size:0;">
+    <img
+      class="header-banner"
+      src="https://adinndigital.com/api/outdoormedia/templates/image/header-banner2.png"
+      alt="ADINN <?= htmlspecialchars($mail_title) ?>"
+      style="width:100%; height:auto; display:block; border:0;"
+    >
+  </div>
+
 
   <div class="main-content" style="padding:24px 28px 8px 28px;">
 
     <!-- INTRODUCTION -->
     <h2 style="margin:0 0 6px 0; font-size:18px; line-height:1.3; color:#17171a; font-weight:700;">Hello Team,</h2>
     <p style="margin:0 0 20px 0; font-size:13px; line-height:1.65; color:#63636a;">
-      Please find attached the list of bills approved by CMD in <strong><?= htmlspecialchars(lmrText($report_month)) ?></strong>
-      (<span class="no-auto-link"><?= htmlspecialchars(lmrText($period)) ?></span>) — including Bill, New Bill and Advance.
+      <?= htmlspecialchars($mail_title) ?> by CMD.
     </p>
 
+    <!-- REPORT DETAILS -->
+    <div class="section-card" style="<?= $SECTION_CARD ?>">
+      <div class="section-heading" style="<?= $SECTION_HEAD ?>">
+        <span class="heading-badge" style="<?= $BADGE ?>">RD</span>
+        Report Details
+      </div>
+      <table class="media-grid" role="presentation" style="width:100%; border-collapse:collapse; table-layout:fixed;">
+        <tr>
+          <td style="<?= $CELL_L ?>">
+            <div style="<?= $INFO_LABEL ?>">Report Month</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars(lmrText($report_month)) ?></div>
+          </td>
+          <td style="<?= $CELL_R ?>">
+            <div style="<?= $INFO_LABEL ?>">Period</div>
+            <div style="<?= $INFO_VALUE ?>"><span class="no-auto-link"><?= htmlspecialchars(lmrText($period)) ?></span></div>
+          </td>
+        </tr>
+        <tr>
+          <td style="<?= $CELL_L ?> border-bottom:0;">
+            <div style="<?= $INFO_LABEL ?>">Approved Bills</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars((string)$total['bills']) ?></div>
+          </td>
+          <td style="<?= $CELL_R ?> border-bottom:0;">
+            <div style="<?= $INFO_LABEL ?>">Sites</div>
+            <div style="<?= $INFO_VALUE ?>"><?= htmlspecialchars((string)$total['sites']) ?></div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
     <!-- SUMMARY -->
-    <div style="<?= $SECTION_CARD ?>">
-      <div style="<?= $SECTION_HEAD ?>">
-        <span style="<?= $BADGE ?>">PS</span>
+    <div class="section-card" style="<?= $SECTION_CARD ?>">
+      <div class="section-heading" style="<?= $SECTION_HEAD ?>">
+        <span class="heading-badge" style="<?= $BADGE ?>">AS</span>
         Approved Summary
       </div>
-      <div style="width:100%; overflow-x:auto;">
-        <table class="responsive-table" style="width:100%; border-collapse:collapse;">
-          <thead>
-            <tr>
-              <th style="<?= $TABLE_HEAD ?> text-align:left;">Bill Type – Month</th>
-              <th style="<?= $TABLE_HEAD ?>">Bills</th>
-              <th style="<?= $TABLE_HEAD ?>">Sites</th>
-              <th style="<?= $TABLE_HEAD ?>">Amount (&#8377;)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($groups as $b): ?>
-            <tr>
-              <td style="<?= $TABLE_CELL ?> text-align:left; font-weight:700;"><span class="mobile-label">Bill Type:</span><?= htmlspecialchars(lmrText($b['label'])) ?></td>
-              <td style="<?= $TABLE_CELL ?>"><span class="mobile-label">Bills:</span><?= htmlspecialchars((string)$b['bills']) ?></td>
-              <td style="<?= $TABLE_CELL ?>"><span class="mobile-label">Sites:</span><?= htmlspecialchars((string)$b['sites']) ?></td>
-              <td style="<?= $TABLE_CELL ?>"><span class="mobile-label">Amount:</span>&#8377; <?= htmlspecialchars($b['amount']) ?></td>
-            </tr>
-            <?php endforeach; ?>
-            <tr>
-              <td style="<?= $TOTAL_CELL ?> text-align:left;"><span class="mobile-label">Bill Type:</span>Total Approved</td>
-              <td style="<?= $TOTAL_CELL ?>"><span class="mobile-label">Bills:</span><?= htmlspecialchars((string)$total['bills']) ?></td>
-              <td style="<?= $TOTAL_CELL ?>"><span class="mobile-label">Sites:</span><?= htmlspecialchars((string)$total['sites']) ?></td>
-              <td style="<?= $TOTAL_CELL ?>"><span class="mobile-label">Amount:</span>&#8377; <?= htmlspecialchars($total['amount']) ?></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <table role="presentation" style="width:100%; border-collapse:collapse;">
+        <tr>
+          <td style="<?= $TOTAL_LABEL ?>">Total Approved</td>
+          <td style="<?= $TOTAL_VALUE ?>">&#8377; <?= htmlspecialchars($total['amount']) ?></td>
+        </tr>
+      </table>
     </div>
 
     <!-- NOTES -->
-    <div style="margin:0 0 18px 0; padding:13px 15px; border:1px solid #f0d6da; border-left:4px solid #e2182d; border-radius:8px; background:#fff8f8;">
+    <div class="notes-box" style="margin:0 0 18px 0; padding:13px 15px; border:1px solid #f0d6da; border-left:4px solid #e2182d; border-radius:8px; background:#fff8f8;">
       <div style="margin:0 0 6px 0; color:#202024; font-size:12px; line-height:1.3; font-weight:800;">Notes</div>
-      <p style="<?= $NOTE ?>">Attachment: <strong><?= htmlspecialchars(lmrText($file_name, 'Approved Bills.xlsx')) ?></strong> — sheet "Approved Bills".</p>
+      <p style="<?= $NOTE ?>">Approved bills list attached.</p>
     </div>
 
   </div>

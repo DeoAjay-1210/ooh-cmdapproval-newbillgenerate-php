@@ -36,7 +36,7 @@ function sendLedgerMonthlyMail($payload, $subject, $toAddresses, $ccAddresses, $
     $mail->SMTPAuth = false;
     $mail->Port     = 25;
 
-    $mail->setFrom('noreply@adinndigital.com', 'Approved Bills Report');
+    $mail->setFrom('noreply@adinndigital.com', 'CMD Approved'); // same sender name as the EB / License mails
     $mail->isHTML(true);
     $mail->CharSet = 'UTF-8';
 
