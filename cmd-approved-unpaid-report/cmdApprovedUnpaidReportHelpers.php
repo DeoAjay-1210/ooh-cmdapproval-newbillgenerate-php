@@ -49,8 +49,9 @@ function cauAddressList($v): array {
     return $out;
 }
 
+// Subject: "CMD Approved UTR Pending - <As On>" (same pattern as the EB / License mails)
 function cauBuildSubject(string $asOn): string {
-    return 'CMD Approved – UTR Pending Report' . ($asOn !== '' ? ' – ' . $asOn : '');
+    return 'CMD Approved UTR Pending' . ($asOn !== '' ? ' - ' . $asOn : '');
 }
 
 /** one totals block (rent / gst) → values for the template */
@@ -61,21 +62,6 @@ function cauTotals($b): array {
         'sites'     => (int)($b['sites'] ?? 0),
         'landlords' => (int)($b['landlords'] ?? 0),
         'amount'    => cauFmtAmount($b['amount'] ?? 0),
-    ];
-}
-
-/** one month row → values for the template */
-function cauMonth($m): array {
-    $m = is_array($m) ? $m : [];
-    $rent = (float)($m['rentAmount'] ?? 0);
-    $gst  = (float)($m['gstAmount'] ?? 0);
-    return [
-        'label'       => trim((string)($m['label'] ?? '')),
-        'rent_bills'  => (int)($m['rentBills'] ?? 0),
-        'rent_amount' => cauFmtAmount($rent),
-        'gst_bills'   => (int)($m['gstBills'] ?? 0),
-        'gst_amount'  => cauFmtAmount($gst),
-        'total'       => cauFmtAmount($rent + $gst),
     ];
 }
 
@@ -105,14 +91,12 @@ function cauBuildPayload(array $data): array {
     $rent = is_array($data['rent'] ?? null) ? $data['rent'] : [];
     $gst  = is_array($data['gst'] ?? null) ? $data['gst'] : [];
     return [
-        'mail_title' => 'CMD Approved – UTR Pending',
+        'mail_title' => 'CMD Approved UTR Pending',
         'as_on'      => trim((string)($data['asOn'] ?? '')),
         'rent'       => cauTotals($rent),
         'gst'        => cauTotals($gst),
         'total'      => cauFmtAmount((float)($rent['amount'] ?? 0) + (float)($gst['amount'] ?? 0)),
         'landlords'  => (int)($data['landlords'] ?? 0),
         'sites'      => (int)($data['sites'] ?? 0),
-        'months'     => array_map('cauMonth', is_array($data['months'] ?? null) ? $data['months'] : []),
-        'file_name'  => trim((string)($data['fileName'] ?? '')),
     ];
 }

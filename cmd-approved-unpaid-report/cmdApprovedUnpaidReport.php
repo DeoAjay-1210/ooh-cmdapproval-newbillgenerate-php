@@ -36,7 +36,7 @@ function sendCmdApprovedUnpaidMail($payload, $subject, $toAddresses, $ccAddresse
     $mail->SMTPAuth = false;
     $mail->Port     = 25;
 
-    $mail->setFrom('noreply@adinndigital.com', 'CMD Approved UTR Pending');
+    $mail->setFrom('noreply@adinndigital.com', 'CMD Approved'); // same sender name as the EB / License mails
     $mail->isHTML(true);
     $mail->CharSet = 'UTF-8';
 
